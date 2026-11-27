@@ -1,9 +1,11 @@
 @import "tailwindcss";
 
-/* Rose fluo du motion design du hero (PINK_A dans Hero.tsx) — utilisé pour les
-   sur-titres de section via l'utilitaire Tailwind `text-fluo`. */
+/* Rose des sur-titres de section (utilitaire Tailwind `text-fluo`). Plus
+   soutenu que le rose fluo du motion design du hero (#ff209a, PINK_A dans
+   Hero.tsx) pour atteindre le contraste WCAG AA (5,1:1 sur #fffef7) en 12px ;
+   le hero garde le fluo pour ses effets, qui ne portent pas de texte. */
 @theme {
-  --color-fluo: #ff209a;
+  --color-fluo: #d4007a;
 }
 
 /* Self-hosted (CSP: font-src 'self') — used only by the editorial hero/header/social sections */
