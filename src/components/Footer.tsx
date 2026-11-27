@@ -14,7 +14,7 @@ export function Footer() {
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
         className="flex flex-col gap-12 px-5 sm:px-8 py-16"
       >
-        <div className="text-caption uppercase text-fluo">{ui.contact}</div>
+        <h2 className="text-caption uppercase text-fluo">{ui.contact}</h2>
 
         <div className="grid gap-12" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))" }}>
           <div className="text-heading max-w-[18ch]">
@@ -27,6 +27,13 @@ export function Footer() {
                 {t.title} — {t.subtitle}
               </div>
               <div className="text-body-sm">{t.contact.phone}</div>
+              {/* Les boutons ci-dessous sont masqués à l'impression : le CV
+                  imprimé garde l'email et les liens en clair */}
+              <div className="hidden print:flex flex-col gap-1 text-body-sm">
+                <span>{t.contact.email}</span>
+                <span>{t.contact.linkedin.replace(/^https?:\/\//, "")}</span>
+                <span>{t.contact.instagram.replace(/^https?:\/\//, "")}</span>
+              </div>
             </div>
             <div className="flex gap-2 flex-wrap print:hidden">
               <a

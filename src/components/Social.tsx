@@ -106,7 +106,7 @@ export function Social() {
     <div
       id="reseaux"
       ref={trackRef}
-      className="relative font-editorial bg-[#fffef7] text-black"
+      className="relative font-editorial bg-[#fffef7] text-black print:hidden"
       style={{ height: stickyHeight ? stickyHeight + distance : undefined }}
     >
       <div
@@ -115,7 +115,7 @@ export function Social() {
       >
         <div className="px-5 sm:px-8 flex items-end justify-between gap-6 flex-wrap">
           <div className="flex flex-col gap-6">
-            <div className="text-caption uppercase text-fluo">{ui.social}</div>
+            <h2 className="text-caption uppercase text-fluo">{ui.social}</h2>
             <div className="text-heading max-w-[22ch]">{ui.videosLabel}</div>
             <div className="flex flex-wrap gap-2">
               {[

@@ -19,12 +19,14 @@ export default function App() {
       <ScrollProgress />
 
       <Header />
-      <Hero />
-      <Showreel />
-      <Social />
-      <About />
-      <Skills />
-      <Experience />
+      <main>
+        <Hero />
+        <Showreel />
+        <Social />
+        <About />
+        <Skills />
+        <Experience />
+      </main>
       <Footer />
 
       <BackToTop />

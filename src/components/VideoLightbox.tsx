@@ -1,7 +1,13 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
+import { lockScroll, unlockScroll } from "../hooks/useSmoothScroll";
 
+/**
+ * Popup vidéo en <dialog> natif ouvert avec showModal() : le navigateur gère
+ * le piège à focus, rend le reste de la page inerte et ferme sur Échap. Le
+ * focus revient à l'élément qui l'a ouvert, et la page ne défile pas dessous.
+ */
 export function VideoLightbox({
   videoId,
   watchUrl,
@@ -12,25 +18,44 @@ export function VideoLightbox({
   onClose: () => void;
 }) {
   const { ui } = useLanguage();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const opener = document.activeElement as HTMLElement | null;
+
+    const onCancel = (e: Event) => {
+      e.preventDefault(); // le parent démonte la popup lui-même
+      onCloseRef.current();
     };
-    window.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
+    dialog.addEventListener("cancel", onCancel);
+    if (!dialog.open) dialog.showModal();
+    closeRef.current?.focus();
+    lockScroll();
+
     return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      dialog.removeEventListener("cancel", onCancel);
+      if (dialog.open) dialog.close();
+      unlockScroll();
+      opener?.focus({ preventScroll: true });
     };
-  }, [onClose]);
+  }, []);
 
   return (
-    <div
-      className="font-editorial fixed inset-0 z-[200] bg-black/90 flex items-center justify-center p-4 sm:p-8"
-      onClick={onClose}
+    <dialog
+      ref={dialogRef}
+      aria-label={`${ui.watchOn} YouTube`}
+      className="font-editorial fixed inset-0 z-[200] m-0 w-full h-full max-w-none max-h-none bg-black/90 backdrop:bg-transparent p-4 sm:p-8 flex items-center justify-center"
+      onClick={(e) => {
+        // Clic sur le fond (le <dialog> lui-même), pas sur son contenu
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="w-full max-w-4xl flex flex-col gap-3" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-4xl flex flex-col gap-3">
         <div className="flex items-center justify-end gap-6">
           <a
             href={watchUrl}
@@ -40,20 +65,20 @@ export function VideoLightbox({
           >
             {ui.watchOn} YouTube
           </a>
-          <button onClick={onClose} aria-label="Close" className="text-[#fffef7] hover:opacity-70">
+          <button ref={closeRef} onClick={onClose} aria-label={ui.close} className="text-[#fffef7] hover:opacity-70">
             <X className="w-5 h-5" />
           </button>
         </div>
         <div className="w-full aspect-video bg-black">
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`}
-            title="YouTube video player"
+            title="YouTube"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
             className="w-full h-full"
           ></iframe>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

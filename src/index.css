@@ -123,14 +123,39 @@ body {
     gap: 1.5rem !important;
   }
 
+  /* Les sections peuvent se couper (sinon une section plus haute qu'une page
+     laisse une page presque vide) ; on évite plutôt de couper chaque bloc */
   section {
-    page-break-inside: avoid;
-    break-inside: avoid;
     color: #000000 !important;
+  }
+  h2, h2 + * {
+    break-after: avoid;
+  }
+  #skills .grid > *,
+  #experience .flex-col > * {
+    break-inside: avoid;
+  }
+
+  /* Les quatre chiffres clés restent sur une ligne */
+  #about .grid {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 2rem !important;
   }
 
   h1, h2, h3, h4, h5, h6 {
     color: #000000 !important;
+  }
+
+  /* Ces blocs apparaissent au défilement (opacité 0 tant qu'ils n'ont pas été
+     vus) : sans ceci, imprimer avant d'avoir parcouru la page les laisse
+     blancs. Le hero est exclu : son voile de flash est lui aussi à opacité 0. */
+  #about, #about *,
+  #skills, #skills *,
+  #experience, #experience *,
+  #contact, #contact * {
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   /* Les sur-titres roses repassent en noir à l'impression */

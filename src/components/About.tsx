@@ -52,7 +52,13 @@ function StatValue({ value }: { value: string }) {
     return () => controls.stop();
   }, [inView]);
 
-  return <span ref={ref}>{match ? display + match[2] : display}</span>;
+  // À l'impression, la valeur réelle : le compteur n'a peut-être jamais tourné
+  return (
+    <>
+      <span ref={ref} className="print:hidden">{match ? display + match[2] : display}</span>
+      <span className="hidden print:inline">{value}</span>
+    </>
+  );
 }
 
 export function About() {
@@ -68,7 +74,7 @@ export function About() {
       className="font-editorial bg-[#fffef7] text-black px-5 sm:px-8 py-16 flex flex-col gap-12"
     >
       <motion.div variants={staggerItem} className="flex flex-col gap-6 max-w-3xl">
-        <div className="text-caption uppercase text-fluo">{ui.expertise}</div>
+        <h2 className="text-caption uppercase text-fluo">{ui.expertise}</h2>
         <div className="text-heading-sm text-pretty">
           {t.about.paragraphs[0]}
         </div>

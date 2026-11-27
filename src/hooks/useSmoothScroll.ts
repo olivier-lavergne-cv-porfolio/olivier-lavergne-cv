@@ -27,6 +27,21 @@ export function scrollByY(delta: number) {
   }
 }
 
+/**
+ * Fige / relâche le défilement de la page (popup vidéo ouverte). Lenis fait
+ * défiler la page en JavaScript : un `overflow: hidden` sur le body ne
+ * l'arrête pas, il faut le mettre en pause lui-même.
+ */
+export function lockScroll() {
+  lenisInstance?.stop();
+  document.documentElement.style.overflow = "hidden";
+}
+
+export function unlockScroll() {
+  document.documentElement.style.overflow = "";
+  lenisInstance?.start();
+}
+
 export function scrollToTop() {
   if (lenisInstance) {
     lenisInstance.scrollTo(0, { duration: 1.2 });
