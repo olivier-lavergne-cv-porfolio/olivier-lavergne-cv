@@ -9,11 +9,17 @@ export function Header() {
   const [hidden, setHidden] = useState(false);
   const { scrollY } = useScroll();
   const lastY = useRef(0);
+  // Levé par un lien du menu : après le saut, l'en-tête reste masqué pour ne
+  // pas recouvrir le haut de la section atteinte, même en remontant
+  const jumping = useRef(false);
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     if (menuOpen) return;
     const diff = latest - lastY.current;
-    if (latest < 80) setHidden(false);
+    if (jumping.current) {
+      jumping.current = false;
+      setHidden(latest >= 80);
+    } else if (latest < 80) setHidden(false);
     else if (diff > 4) setHidden(true);
     else if (diff < -4) setHidden(false);
     lastY.current = latest;
@@ -48,7 +54,14 @@ export function Header() {
         <div className="flex items-center gap-6">
           <nav className="hidden md:flex items-center gap-6 text-caption uppercase">
             {navLinks.map((link) => (
-              <a key={link.href} href={link.href} className="hover:text-[#666666]">
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={() => {
+                  jumping.current = true;
+                }}
+                className="hover:text-[#666666]"
+              >
                 {link.label}
               </a>
             ))}
@@ -97,7 +110,10 @@ export function Header() {
             <a
               key={link.href}
               href={link.href}
-              onClick={() => setMenuOpen(false)}
+              onClick={() => {
+                jumping.current = true;
+                setMenuOpen(false);
+              }}
               className="hover:text-[#666666]"
             >
               {link.label}

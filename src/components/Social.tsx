@@ -216,7 +216,7 @@ export function Social() {
       </div>
 
       {openVideo && (
-        <VideoLightbox videoId={openVideo.id} watchUrl={openVideo.url} onClose={() => setOpenVideo(null)} />
+        <VideoLightbox vertical videoId={openVideo.id} watchUrl={openVideo.url} onClose={() => setOpenVideo(null)} />
       )}
     </div>
   );

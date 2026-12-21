@@ -11,10 +11,12 @@ import { lockScroll, unlockScroll } from "../hooks/useSmoothScroll";
 export function VideoLightbox({
   videoId,
   watchUrl,
+  vertical = false,
   onClose,
 }: {
   videoId: string;
   watchUrl: string;
+  vertical?: boolean;
   onClose: () => void;
 }) {
   const { ui } = useLanguage();
@@ -55,7 +57,10 @@ export function VideoLightbox({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-4xl flex flex-col gap-3">
+      {/* Shorts : cadre vertical 9:16, assez étroit pour tenir en hauteur d'écran */}
+      <div
+        className={`w-full flex flex-col gap-3 ${vertical ? "max-w-[calc((100dvh-8rem)*9/16)]" : "max-w-4xl"}`}
+      >
         <div className="flex items-center justify-end gap-6">
           <a
             href={watchUrl}
@@ -69,7 +74,7 @@ export function VideoLightbox({
             <X className="w-5 h-5" />
           </button>
         </div>
-        <div className="w-full aspect-video bg-black">
+        <div className={`w-full bg-black ${vertical ? "aspect-[9/16]" : "aspect-video"}`}>
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`}
             title="YouTube"
