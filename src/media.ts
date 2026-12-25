@@ -33,9 +33,13 @@ export function itemKey(item: MediaItem) {
   return item.id;
 }
 
+/**
+ * Affiches de la galerie : WebP verticaux de 720px de large (cwebp -q 78 -m 6
+ * -sharp_yuv -resize 720 0). Le showreel garde la vignette 16:9 de YouTube.
+ */
 export function thumbUrl(item: MediaItem, base: string) {
-  if (item.kind === "youtube") return `https://i.ytimg.com/vi/${item.id}/maxresdefault.jpg`;
-  return `${base}reels/reel-${item.id}.jpg`;
+  if (item.id === mainVideo.id) return `https://i.ytimg.com/vi/${item.id}/maxresdefault.jpg`;
+  return `${base}reels/reel-${item.id}.webp`;
 }
 
 export function platformLabel(item: MediaItem) {

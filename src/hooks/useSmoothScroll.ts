@@ -9,6 +9,20 @@ export function useSmoothScroll() {
       autoRaf: true,
       duration: 1.2,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      // Les liens du menu défilent jusqu'à leur section (cf. isJumping)
+      anchors: { userData: { jump: true } },
+      // Galerie épinglée (cf. Social) : un geste horizontal du pavé tactile la
+      // fait avancer lui aussi, mais s'arrête à ses extrémités
+      virtualScroll: (data) => {
+        const track = (data.event.target as Element).closest<HTMLElement>("[data-swipe-track]");
+        if (track && Math.abs(data.deltaX) > Math.abs(data.deltaY)) {
+          const start = track.getBoundingClientRect().top + window.scrollY;
+          const end = start + track.offsetHeight - window.innerHeight;
+          const delta = Math.min(Math.max(lenis.targetScroll + data.deltaX, start), end) - lenis.targetScroll;
+          data.deltaY = delta * data.deltaX > 0 ? delta : 0;
+        }
+        return true;
+      },
     });
     lenisInstance = lenis;
     return () => {
@@ -16,6 +30,11 @@ export function useSmoothScroll() {
       lenis.destroy();
     };
   }, []);
+}
+
+/** Vrai tant qu'un lien du menu fait défiler la page jusqu'à sa section. */
+export function isJumping() {
+  return lenisInstance?.isScrolling === "smooth" && lenisInstance.userData.jump === true;
 }
 
 /** Scrolls the page by a delta, staying in sync with Lenis' own target position. */

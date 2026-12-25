@@ -30,6 +30,9 @@ interface LanguageContextType {
     showDetail: string;
     hideDetail: string;
     close: string;
+    previous: string;
+    next: string;
+    backToTop: string;
   }
 }
 
@@ -56,6 +59,9 @@ const UI_FR = {
   showDetail: "Voir le détail",
   hideDetail: "Masquer le détail",
   close: "Fermer",
+  previous: "Vidéo précédente",
+  next: "Vidéo suivante",
+  backToTop: "Retour en haut",
 };
 
 const UI_EN = {
@@ -81,6 +87,9 @@ const UI_EN = {
   showDetail: "View details",
   hideDetail: "Hide details",
   close: "Close",
+  previous: "Previous video",
+  next: "Next video",
+  backToTop: "Back to top",
 };
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);

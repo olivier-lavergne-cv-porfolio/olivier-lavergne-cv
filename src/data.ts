@@ -44,7 +44,7 @@ export const CV_DATA_FR = {
       title: "Vidéaste / Motion Designer",
       company: "Adonis Créative",
       location: "Toulouse",
-      description: "Réalisation vidéo pour Airbus / Airbus Defence Space. Couverture évènementielle 360° et création de contenus marketing cybersécurité. Innovation IA : intégration d'outils IA génératifs dans les processus de production."
+      description: "Réalisation vidéo pour Airbus / Airbus Defence and Space. Couverture évènementielle 360° et création de contenus marketing cybersécurité. Innovation IA : intégration d'outils IA génératifs dans les processus de production."
     },
     {
       period: "2015 - 2018",
@@ -97,7 +97,7 @@ export const CV_DATA_FR = {
     {
       category: "Vidéo & Motion",
       icon: Video,
-      items: ["Davinci Resolve", "Premiere Pro", "After Effects", "CapCut", "Tournage & Direction Artistique"]
+      items: ["DaVinci Resolve", "Premiere Pro", "After Effects", "CapCut", "Tournage & Direction Artistique"]
     },
     {
       category: "Audio & Sound Design",
@@ -160,7 +160,7 @@ export const CV_DATA_EN = {
       title: "Videographer / Motion Designer",
       company: "Adonis Créative",
       location: "Toulouse",
-      description: "Video production for Airbus / Airbus Defence Space. 360° event coverage and creation of cybersecurity marketing content. AI Innovation: integration of generative AI tools into production processes."
+      description: "Video production for Airbus / Airbus Defence and Space. 360° event coverage and creation of cybersecurity marketing content. AI Innovation: integration of generative AI tools into production processes."
     },
     {
       period: "2015 - 2018",
@@ -213,7 +213,7 @@ export const CV_DATA_EN = {
     {
       category: "Video & Motion",
       icon: Video,
-      items: ["Davinci Resolve", "Premiere Pro", "After Effects", "CapCut", "Shooting & Art Direction"]
+      items: ["DaVinci Resolve", "Premiere Pro", "After Effects", "CapCut", "Shooting & Art Direction"]
     },
     {
       category: "Audio & Sound Design",

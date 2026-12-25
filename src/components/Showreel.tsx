@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useLanguage } from "../context/LanguageContext";
 import { mainVideo, thumbUrl } from "../media";
 import { VideoLightbox } from "./VideoLightbox";
@@ -10,6 +10,7 @@ export function Showreel() {
   const containerRef = useRef<HTMLButtonElement>(null);
   const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["-5%", "5%"]);
+  const reducedMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
 
   return (
@@ -29,11 +30,11 @@ export function Showreel() {
           src={thumbUrl(mainVideo, BASE)}
           alt=""
           loading="lazy"
-          style={{ y }}
+          style={{ y: reducedMotion ? 0 : y }}
           className="absolute -top-[12%] left-0 w-full h-[124%] object-cover"
         />
 
-        <div className="absolute right-5 sm:right-8 top-5 sm:top-8 text-caption uppercase text-[#fffef7] md:text-black border border-[#fffef799] md:border-black rounded-full px-6 py-3 group-hover:border-[#fffef7] md:group-hover:border-black">
+        <div className="absolute right-5 sm:right-8 top-5 sm:top-8 text-caption uppercase text-[#fffef7] border border-[#fffef799] rounded-full px-6 py-3 group-hover:border-[#fffef7]">
           {ui.play}
         </div>
       </button>

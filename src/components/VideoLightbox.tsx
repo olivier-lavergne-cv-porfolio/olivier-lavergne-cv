@@ -57,20 +57,25 @@ export function VideoLightbox({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      {/* Shorts : cadre vertical 9:16, assez étroit pour tenir en hauteur d'écran */}
+      {/* Cadre 16:9, ou 9:16 pour les Shorts, aussi grand que la hauteur d'écran le permet */}
       <div
-        className={`w-full flex flex-col gap-3 ${vertical ? "max-w-[calc((100dvh-8rem)*9/16)]" : "max-w-4xl"}`}
+        className={`w-full flex flex-col gap-3 ${vertical ? "max-w-[calc((100dvh-8rem)*9/16)]" : "max-w-[calc((100dvh-8rem)*16/9)]"}`}
       >
-        <div className="flex items-center justify-end gap-6">
+        <div className="flex items-center justify-end gap-3">
           <a
             href={watchUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-caption uppercase text-[#fffef7] hover:opacity-70"
+            className="text-caption uppercase whitespace-nowrap text-[#fffef7] hover:opacity-70"
           >
             {ui.watchOn} YouTube
           </a>
-          <button ref={closeRef} onClick={onClose} aria-label={ui.close} className="text-[#fffef7] hover:opacity-70">
+          <button
+            ref={closeRef}
+            onClick={onClose}
+            aria-label={ui.close}
+            className="shrink-0 w-11 h-11 -mr-3 rounded-full flex items-center justify-center text-[#fffef7] hover:opacity-70"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>

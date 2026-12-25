@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { animate, motion, useInView } from "motion/react";
+import { animate, motion, useInView, useReducedMotion } from "motion/react";
 import { useLanguage } from "../context/LanguageContext";
 import { staggerContainer, staggerItem } from "../lib/motionVariants";
 
@@ -14,6 +14,7 @@ function StatValue({ value }: { value: string }) {
   const match = value.match(/^(\d+)(.*)$/);
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.5 });
+  const reducedMotion = useReducedMotion();
   // Textual values start on their real text so they stay legible before the
   // section is reached (and if the animation never runs); the roll overwrites
   // them on its first frame.
@@ -21,6 +22,11 @@ function StatValue({ value }: { value: string }) {
 
   useEffect(() => {
     if (!inView) return;
+
+    if (reducedMotion) {
+      setDisplay(match ? match[1] : value);
+      return;
+    }
 
     if (match) {
       const target = parseInt(match[1], 10);
@@ -87,7 +93,8 @@ export function About() {
       <motion.div variants={staggerContainer} className="grid grid-cols-2 sm:flex sm:flex-wrap gap-8 sm:gap-16">
         {t.stats.map((stat, i) => (
           <motion.div key={i} variants={staggerItem} className="flex flex-col gap-1">
-            <div className="text-heading">
+            {/* Taille fluide : à 54px, « NYC/FR » sort de l'écran sous 390px */}
+            <div className="text-heading" style={{ fontSize: "clamp(2.25rem, 11.5vw, 3.375rem)" }}>
               <StatValue value={stat.value} />
             </div>
             <div className="text-caption uppercase text-[#666666] max-w-[16ch]">{stat.label}</div>

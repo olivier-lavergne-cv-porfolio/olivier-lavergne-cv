@@ -26,7 +26,9 @@ export function Footer() {
               <div className="text-body-sm text-[#666666]">
                 {t.title} — {t.subtitle}
               </div>
-              <div className="text-body-sm">{t.contact.phone}</div>
+              <a href={`tel:${t.contact.phone.replace(/\s/g, "")}`} className="self-start text-body-sm hover:text-[#666666]">
+                {t.contact.phone}
+              </a>
               {/* Les boutons ci-dessous sont masqués à l'impression : le CV
                   imprimé garde l'email et les liens en clair */}
               <div className="hidden print:flex flex-col gap-1 text-body-sm">

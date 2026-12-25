@@ -432,11 +432,14 @@ function HeroFrame({ lines: titleLines, caption, description }: FrameProps) {
         className="flex flex-col gap-6 px-5 sm:px-8 pt-16 sm:pt-24 md:pt-28 pb-16"
       >
         <div data-titlewrap className="relative">
-          <h1 className="text-display m-0">
+          {/* Le titre animé est découpé lettre par lettre, et serait lu ainsi :
+              les lecteurs d'écran reçoivent l'aria-label à la place */}
+          <h1 className="text-display m-0" aria-label={titleLines.join(", ")}>
             {titleLines.map((line, i) => (
               <span
                 key={i}
                 data-line
+                aria-hidden="true"
                 className="block overflow-hidden pb-[0.12em] -mb-[0.12em]"
                 style={{ whiteSpace: i ? "nowrap" : undefined }}
               >

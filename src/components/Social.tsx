@@ -8,13 +8,14 @@ import { VideoLightbox } from "./VideoLightbox";
 
 const items: MediaItem[] = [...instagramItems, ...shortVideos, ...moreInstagramItems];
 
-// La galerie n'est épinglée que si l'écran a la place de la montrer en entier ;
-// sur téléphone, même tenu à l'horizontale, elle défile au doigt.
-const PIN_QUERY = "(min-width: 768px) and (min-height: 600px)";
+// La galerie n'est épinglée que si l'écran a la place de la montrer en entier et
+// se pilote à la souris ou au pavé tactile ; sur téléphone et tablette, elle
+// défile au doigt.
+const PIN_QUERY = "(min-width: 768px) and (min-height: 600px) and (pointer: fine)";
 
 /**
- * Vignette d'une carte. Les vignettes Instagram sont des fichiers locaux
- * (public/reels/reel-<id>.jpg) : tant qu'un fichier manque, la carte affiche
+ * Vignette d'une carte. Les vignettes sont des fichiers locaux
+ * (public/reels/reel-<id>.webp) : tant qu'un fichier manque, la carte affiche
  * un aplat au compte Instagram plutôt qu'une image cassée.
  */
 function Thumb({ item, base, handle }: { item: MediaItem; base: string; handle: string }) {
@@ -47,7 +48,7 @@ function Thumb({ item, base, handle }: { item: MediaItem; base: string; handle: 
  * viewport stays put while vertical scroll is mapped 1:1 onto horizontal travel
  * of the rail. The page keeps scrolling normally once the last video is reached,
  * so the reader is carried through the whole gallery without the scroll ever
- * being blocked. Phones lack the room for it: there the rail is a plain
+ * being blocked. Touch screens don't get it: there the rail is a plain
  * horizontal scroller, swiped with the finger.
  */
 export function Social() {
@@ -144,6 +145,7 @@ export function Social() {
     <div
       id="reseaux"
       ref={trackRef}
+      data-swipe-track={pinned || undefined}
       className="relative font-editorial bg-[#fffef7] text-black print:hidden"
       style={{ height: pinned && stickyHeight ? stickyHeight + distance : undefined }}
     >
@@ -179,14 +181,14 @@ export function Social() {
             </div>
             <button
               onClick={() => step(-1)}
-              aria-label="Previous"
+              aria-label={ui.previous}
               className="w-12 h-12 rounded-full border border-[#aaaaaa] hover:border-black flex items-center justify-center text-sm"
             >
               ←
             </button>
             <button
               onClick={() => step(1)}
-              aria-label="Next"
+              aria-label={ui.next}
               className="w-12 h-12 rounded-full border border-[#aaaaaa] hover:border-black flex items-center justify-center text-sm"
             >
               →
