@@ -1,15 +1,20 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
-import { Download, Menu, X } from "lucide-react";
+import { Download } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
-import { isJumping, lockScroll, unlockScroll } from "../hooks/useSmoothScroll";
+import { isJumping } from "../hooks/useSmoothScroll";
+import { LangToggle, Monogram, PDF, useSections } from "./navigation";
 
-export function Header() {
-  const { lang, setLang, t, ui } = useLanguage();
-  const [menuOpen, setMenuOpen] = useState(false);
+/**
+ * Sur ordinateur, la barre complète : elle s'efface en descendant et revient en
+ * remontant. Sur téléphone et tablette, une simple ligne en haut de page : la
+ * navigation est en bas, sous le pouce (cf. Dock).
+ */
+export function Header({ active }: { active: string }) {
+  const { t, ui } = useLanguage();
+  const sections = useSections();
   const [hidden, setHidden] = useState(false);
-  const headerRef = useRef<HTMLElement>(null);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const [overImage, setOverImage] = useState(true);
   const { scrollY } = useScroll();
   const lastY = useRef(0);
   // Levé par un lien du menu : jusqu'à l'arrivée, l'en-tête reste masqué pour
@@ -17,7 +22,7 @@ export function Header() {
   const jumping = useRef(false);
 
   useMotionValueEvent(scrollY, "change", (latest) => {
-    if (menuOpen) return;
+    setOverImage(latest < document.getElementById("accueil")!.offsetHeight - 80);
     const diff = latest - lastY.current;
     if (jumping.current) {
       jumping.current = isJumping();
@@ -28,154 +33,63 @@ export function Header() {
     lastY.current = latest;
   });
 
-  // Menu ouvert : la page reste figée derrière. Il se ferme avec Échap, d'un
-  // appui à côté, ou quand l'écran devient assez large pour s'en passer
-  useEffect(() => {
-    if (!menuOpen) return;
-    const wide = window.matchMedia("(min-width: 768px)");
-    const close = () => setMenuOpen(false);
-    const onPointerDown = (e: PointerEvent) => {
-      if (!headerRef.current?.contains(e.target as Node)) close();
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      close();
-      menuButtonRef.current?.focus();
-    };
-
-    lockScroll();
-    wide.addEventListener("change", close);
-    window.addEventListener("pointerdown", onPointerDown);
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      unlockScroll();
-      wide.removeEventListener("change", close);
-      window.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [menuOpen]);
-
-  const navLinks = [
-    { href: "#about", label: ui.expertise },
-    { href: "#experience", label: ui.experience },
-    { href: "#reseaux", label: ui.social },
-    { href: "#contact", label: ui.contact },
-  ];
-
-  const pdf = `${import.meta.env.BASE_URL}Olivier_Lavergne_CV.pdf`;
-
-  // Langue et PDF : dans la barre à partir de md, dans le menu en dessous, où
-  // ils la feraient passer sur deux lignes
-  const langToggle = (
-    <div className="flex items-center rounded-full border border-[#aaaaaa] overflow-hidden text-caption uppercase">
-      <button
-        onClick={() => setLang("fr")}
-        aria-pressed={lang === "fr"}
-        className={`px-2.5 py-2 ${lang === "fr" ? "bg-black text-[#fffef7]" : "hover:text-[#666666]"}`}
-      >
-        FR
-      </button>
-      <button
-        onClick={() => setLang("en")}
-        aria-pressed={lang === "en"}
-        className={`px-2.5 py-2 ${lang === "en" ? "bg-black text-[#fffef7]" : "hover:text-[#666666]"}`}
-      >
-        EN
-      </button>
-    </div>
-  );
-
   return (
     <motion.header
-      ref={headerRef}
-      animate={{ y: hidden ? "-100%" : "0%" }}
+      animate={{ y: hidden ? "-101%" : "0%" }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      className="font-editorial sticky top-0 z-50 bg-[#fffef7] text-black relative"
+      className={`font-editorial relative top-0 z-50 mb-[calc(-1*var(--header))] flex h-(--header) items-center lg:sticky ${
+        overImage ? "text-[#fffef7]" : "bg-[#fffef7] text-black"
+      }`}
     >
-      <div className="flex items-center justify-between gap-4 flex-wrap px-5 py-4 sm:px-8">
-        <div className="flex items-center gap-4">
-          <div className="w-8 h-8 rounded-full bg-black shrink-0 flex items-center justify-center" aria-hidden="true">
-            <svg viewBox="0 0 140 100" fillRule="evenodd" className="w-5 h-auto text-[#fffef7]" fill="currentColor">
-              <path d="M10,0 L70,0 L70,10 L80,10 L80,90 L70,90 L70,100 L10,100 L10,90 L0,90 L0,10 L10,10 Z M20,20 L60,20 L60,80 L20,80 Z" />
-              <path d="M90,0 L110,0 L110,80 L140,80 L140,100 L90,100 Z" />
-            </svg>
-          </div>
-          <div className="text-caption uppercase leading-tight">
-            {t.name}
-          </div>
-        </div>
+      <div className="page-x flex w-full items-center justify-between gap-4">
+        <a href="#accueil" className="flex min-h-11 items-center gap-3">
+          <span
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+              overImage ? "bg-[#fffef7] text-black" : "bg-black text-[#fffef7]"
+            }`}
+          >
+            <Monogram />
+          </span>
+          <span className="text-caption uppercase leading-tight">{t.name}</span>
+        </a>
 
-        <div className="flex items-center gap-6">
-          <nav className="hidden md:flex items-center gap-6 text-caption uppercase">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => {
-                  jumping.current = true;
-                }}
-                className="hover:text-[#666666]"
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <div className="hidden md:block">{langToggle}</div>
-
+        <nav className="text-caption hidden items-center gap-[clamp(1rem,1.7vw,2.75rem)] uppercase lg:flex">
+          {sections.slice(0, -1).map((s) => (
             <a
-              href={pdf}
-              download="Olivier_Lavergne_CV.pdf"
-              aria-label={ui.download}
-              className="hidden md:flex w-9 h-9 rounded-full border border-[#aaaaaa] hover:border-black items-center justify-center"
-            >
-              <Download className="w-4 h-4" />
-            </a>
-
-            <button
-              ref={menuButtonRef}
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-expanded={menuOpen}
-              aria-label={ui.menu}
-              className="md:hidden text-body-sm text-[#fffef7] bg-black rounded-full px-6 py-3"
-            >
-              {menuOpen ? <X className="w-4 h-5" /> : ui.menu}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {menuOpen && (
-        // Posé par-dessus la page, qui ne bouge donc pas à l'ouverture
-        <nav
-          data-lenis-prevent
-          className="md:hidden absolute top-full inset-x-0 max-h-[calc(100dvh-100%)] overflow-y-auto overscroll-contain bg-[#fffef7] flex flex-col border-y border-[#e8e6dd] px-5 py-4 gap-4 text-body-sm uppercase"
-        >
-          {navLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
+              key={s.id}
+              href={`#${s.id}`}
+              aria-current={active === s.id || undefined}
               onClick={() => {
                 jumping.current = true;
-                setMenuOpen(false);
               }}
-              className="hover:text-[#666666]"
+              className="flex min-h-11 items-center gap-[0.55em]"
             >
-              {link.label}
+              <i className="pixel" aria-hidden="true" />
+              <span className="link">{s.label}</span>
             </a>
           ))}
-          <a
-            href={pdf}
-            download="Olivier_Lavergne_CV.pdf"
-            className="flex items-center gap-2 hover:text-[#666666]"
-          >
-            {ui.download}
-            <Download className="w-4 h-4" />
-          </a>
-          <div className="self-start">{langToggle}</div>
         </nav>
-      )}
+
+        <div className="flex items-center gap-2">
+          <LangToggle inverted={overImage} />
+          <a
+            {...PDF}
+            aria-label={ui.download}
+            className={`btn hidden! min-h-11! w-11 p-0! lg:inline-flex! ${overImage ? "btn-line-paper" : "btn-line"}`}
+          >
+            <Download className="h-4 w-4" />
+          </a>
+          <a
+            href="#contact"
+            onClick={() => {
+              jumping.current = true;
+            }}
+            className={`btn text-body-sm hidden! min-h-11! py-0! lg:inline-flex! ${overImage ? "btn-paper" : "btn-ink"}`}
+          >
+            {ui.startProject}
+          </a>
+        </div>
+      </div>
     </motion.header>
   );
 }

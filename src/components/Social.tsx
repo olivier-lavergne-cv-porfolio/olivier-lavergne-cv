@@ -3,10 +3,9 @@ import { motion, useMotionValueEvent, useScroll, useTransform } from "motion/rea
 import { ExternalLink, Play } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { scrollByY } from "../hooks/useSmoothScroll";
-import { shortVideos, instagramItems, moreInstagramItems, itemKey, thumbUrl, platformLabel, type MediaItem } from "../media";
+import { galleryItems as items, itemKey, thumbUrl, platformLabel, type MediaItem, type YoutubeItem } from "../media";
+import { Cut } from "../lib/pixels";
 import { VideoLightbox } from "./VideoLightbox";
-
-const items: MediaItem[] = [...instagramItems, ...shortVideos, ...moreInstagramItems];
 
 // La galerie n'est épinglée que si l'écran a la place de la montrer en entier et
 // se pilote à la souris ou au pavé tactile ; sur téléphone et tablette, elle
@@ -38,7 +37,7 @@ function Thumb({ item, base, handle }: { item: MediaItem; base: string; handle: 
       alt=""
       loading="lazy"
       onError={() => setFailed(true)}
-      className="absolute inset-0 w-full h-full object-cover"
+      className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-(--out) group-hover:scale-[1.05]"
     />
   );
 }
@@ -60,7 +59,7 @@ export function Social() {
   const [stickyHeight, setStickyHeight] = useState(0);
   const [index, setIndex] = useState(0);
   const [pinned, setPinned] = useState(() => window.matchMedia(PIN_QUERY).matches);
-  const [openVideo, setOpenVideo] = useState<Extract<MediaItem, { kind: "youtube" }> | null>(null);
+  const [openVideo, setOpenVideo] = useState<{ video: YoutubeItem; source: HTMLElement } | null>(null);
   const BASE = import.meta.env.BASE_URL;
 
   useLayoutEffect(() => {
@@ -141,6 +140,34 @@ export function Social() {
   // flèches et barre de progression n'ont alors plus de raison d'être.
   const scrollable = distance > 0;
 
+  const intro = (
+    <>
+      <div className="flex flex-col gap-4">
+        <h2 className="text-caption uppercase text-fluo">{ui.social}</h2>
+        <Cut className="text-heading">{ui.videosLabel}</Cut>
+      </div>
+      <div className={`flex flex-wrap gap-2 ${pinned ? "flex-col items-start" : ""}`}>
+        {[
+          { label: "Instagram", url: t.contact.instagram, handle: t.contact.instagramHandle },
+          { label: "TikTok", url: t.contact.tiktok, handle: t.contact.tiktokHandle },
+        ].map((account) => (
+          <a
+            key={account.label}
+            href={account.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-ink group text-body-sm max-sm:px-[1.2em]"
+          >
+            {account.label} @{account.handle}
+            <span className="swap">
+              <ExternalLink className="h-4 w-4" />
+            </span>
+          </a>
+        ))}
+      </div>
+    </>
+  );
+
   return (
     <div
       id="reseaux"
@@ -151,94 +178,61 @@ export function Social() {
     >
       <div
         ref={stickyRef}
-        className={`flex flex-col justify-center gap-8 py-16 ${pinned ? "sticky top-0 h-[100svh] overflow-clip" : ""}`}
+        className={`flex flex-col ${
+          pinned
+            ? "sticky top-0 h-[100svh] justify-center gap-[clamp(0.75rem,2.2svh,1.5rem)] overflow-clip"
+            : "section-y gap-8"
+        }`}
       >
-        <div className="px-5 sm:px-8 flex items-end justify-between gap-6 flex-wrap">
-          <div className="flex flex-col gap-6">
-            <h2 className="text-caption uppercase text-fluo">{ui.social}</h2>
-            <div className="text-heading max-w-[22ch]">{ui.videosLabel}</div>
-            <div className="flex flex-wrap gap-2">
-              {[
-                { label: "Instagram", url: t.contact.instagram, handle: t.contact.instagramHandle },
-                { label: "TikTok", url: t.contact.tiktok, handle: t.contact.tiktokHandle },
-              ].map((account) => (
-                <a
-                  key={account.label}
-                  href={account.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-body text-[#fffef7] bg-black hover:bg-[#1a1a1a] rounded-full px-6 py-3"
-                >
-                  {account.label} @{account.handle}
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-              ))}
-            </div>
-          </div>
-          {scrollable && <div className="flex items-center gap-4">
-            <div className="text-caption uppercase text-[#666666] whitespace-nowrap">
-              [ {index + 1} / {items.length} ]
-            </div>
-            <button
-              onClick={() => step(-1)}
-              aria-label={ui.previous}
-              className="w-12 h-12 rounded-full border border-[#aaaaaa] hover:border-black flex items-center justify-center text-sm"
-            >
-              ←
-            </button>
-            <button
-              onClick={() => step(1)}
-              aria-label={ui.next}
-              className="w-12 h-12 rounded-full border border-[#aaaaaa] hover:border-black flex items-center justify-center text-sm"
-            >
-              →
-            </button>
-          </div>}
-        </div>
+        {!pinned && <div className="page-x flex flex-col gap-6">{intro}</div>}
 
+        {/* Épinglée, la galerie s'ouvre sur son titre : il part avec les cartes, qui
+            prennent alors toute la hauteur de l'écran */}
         <motion.div
           ref={railRef}
           data-lenis-prevent-horizontal={pinned ? undefined : true}
           style={{ x: pinned ? x : 0 }}
-          className={`flex gap-6 px-5 sm:px-8 ${
+          className={`page-x flex gap-(--gap) ${
             pinned
               ? "w-max"
-              : "overflow-x-auto scroll-smooth snap-x snap-mandatory scroll-px-5 sm:scroll-px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              : "overflow-x-auto scroll-smooth snap-x snap-mandatory scroll-px-(--gutter) [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           }`}
         >
+          {pinned && (
+            <div className="flex w-[clamp(18rem,30vw,54rem)] flex-none flex-col justify-between gap-8 pb-9">{intro}</div>
+          )}
           {items.map((item) => {
             const isYoutube = item.kind === "youtube";
             const content = (
               <>
-                <div className="relative w-full aspect-[9/16] overflow-hidden bg-[#101731]">
+                <div
+                  data-thumb
+                  data-tag={isYoutube ? ui.play : platformLabel(item)}
+                  className="relative w-full aspect-[9/16] overflow-hidden bg-[#101731]"
+                >
                   <Thumb item={item} base={BASE} handle={t.contact.instagramHandle} />
-                  <div className="absolute inset-0 hidden md:flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/40">
-                    <div className="w-14 h-14 rounded-full bg-[#fffef7]/90 flex items-center justify-center">
-                      <Play className="w-6 h-6 text-black" />
-                    </div>
-                  </div>
-                  <div className="absolute left-4 top-4 text-caption uppercase text-[#fffef7] border border-[#fffef773] rounded-full px-3 py-1.5">
-                    {platformLabel(item)}
-                  </div>
                 </div>
-                <div className="flex items-center justify-between gap-2 text-caption uppercase text-[#666666]">
+                <div className="flex items-center justify-between gap-2 text-caption uppercase text-[#666666] group-hover:text-black">
                   {platformLabel(item)}
-                  {!isYoutube && <ExternalLink className="w-3.5 h-3.5" />}
+                  <span className="swap">
+                    {isYoutube ? <Play className="w-3.5 h-3.5" /> : <ExternalLink className="w-3.5 h-3.5" />}
+                  </span>
                 </div>
               </>
             );
-            const className = "group relative flex-none flex flex-col gap-4 text-left snap-start";
-            // Width is capped by the pinned viewport height so the whole card,
-            // header and progress bar always fit on one screen; on phones, so the
-            // card itself does, even held sideways.
+            const className = "group relative flex-none flex flex-col gap-3 text-left snap-start cursor-pointer";
+            // La hauteur d'écran commande : la carte, son libellé et la barre de
+            // progression tiennent toujours ensemble, même téléphone couché.
             const style = {
-              width: `min(72vw, 300px, calc((100svh - ${pinned ? 356 : 96}px) * 0.5625))`,
+              width: pinned
+                ? "min(44rem, calc((100svh - 10.5rem) * 0.5625))"
+                : "min(74vw, 26rem, calc((100svh - 8rem) * 0.5625))",
             } as const;
 
             return isYoutube ? (
               <button
                 key={itemKey(item)}
-                onClick={() => setOpenVideo(item)}
+                onClick={(e) => setOpenVideo({ video: item, source: e.currentTarget.querySelector<HTMLElement>("[data-thumb]")! })}
                 onFocus={(e) => revealCard(e.currentTarget)}
                 className={className}
                 style={style}
@@ -261,19 +255,41 @@ export function Social() {
           })}
         </motion.div>
 
-        {scrollable && <div className="px-5 sm:px-8 flex items-center gap-2">
-          <div className="flex-1 h-px bg-[#e8e6dd] relative">
-            <motion.div
-              className="absolute left-0 top-0 h-px bg-black"
-              style={{ width: pinned ? progressWidth : swipeWidth }}
-            ></motion.div>
+        {scrollable && (
+          <div className="page-x flex items-center gap-4">
+            <div className="text-caption uppercase text-[#666666] whitespace-nowrap tabular-nums">
+              {index + 1} / {items.length}
+            </div>
+            <div className="flex-1 h-px bg-[#d5d2c6] relative">
+              <motion.div
+                className="absolute left-0 -top-px h-[3px] bg-black"
+                style={{ width: pinned ? progressWidth : swipeWidth }}
+              ></motion.div>
+            </div>
+            <div className="text-caption hidden uppercase text-[#666666] whitespace-nowrap sm:block">{ui.swipeHint}</div>
+            <div className="flex gap-2">
+              {([[-1, "←", ui.previous], [1, "→", ui.next]] as const).map(([dir, arrow, label]) => (
+                <button
+                  key={arrow}
+                  onClick={() => step(dir)}
+                  aria-label={label}
+                  className="btn btn-line min-h-11! w-11 p-0! text-sm"
+                >
+                  {arrow}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="text-caption uppercase text-[#666666] whitespace-nowrap">{ui.swipeHint}</div>
-        </div>}
+        )}
       </div>
 
       {openVideo && (
-        <VideoLightbox vertical videoId={openVideo.id} watchUrl={openVideo.url} onClose={() => setOpenVideo(null)} />
+        <VideoLightbox
+          vertical
+          video={openVideo.video}
+          source={openVideo.source}
+          onClose={() => setOpenVideo(null)}
+        />
       )}
     </div>
   );

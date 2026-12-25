@@ -28,52 +28,92 @@
   letter-spacing: -0.018em;
 }
 
-/* Type scale — minor third (1.2) from a 16px base, per the refero.design style guide */
+/* Mesures communes : gouttière, écart de grille et rythme des sections suivent
+   la largeur de l'écran */
+:root {
+  --gutter: clamp(1.25rem, 2.2vw, 3.5rem);
+  --gap: clamp(1rem, 1.7vw, 2.5rem);
+  --section: clamp(4rem, 2.6rem + 3.4vw, 9rem);
+  --header: 4.25rem;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (min-width: 1024px) {
+  :root {
+    --header: clamp(4.75rem, 5.4vw, 7rem);
+  }
+}
+.page-x {
+  padding-inline: var(--gutter);
+}
+.section-y {
+  padding-block: var(--section);
+}
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+}
+
+/* Échelle de texte fluide : chaque taille grandit avec l'écran entre deux bornes.
+   En regard, la valeur à 390, 1440 et 2560px */
 .text-caption {
-  font-size: 0.75rem; /* 12px */
-  line-height: 1.43;
+  font-size: clamp(0.8125rem, 0.78rem + 0.12vw, 1rem); /* 13 · 14 · 16 */
+  line-height: 1.4;
   letter-spacing: -0.018em;
   font-weight: 400;
 }
 .text-body-sm {
-  font-size: 0.875rem; /* 14px */
+  font-size: clamp(0.875rem, 0.84rem + 0.16vw, 1.125rem); /* 14 · 16 · 18 */
   line-height: 1.43;
   letter-spacing: -0.018em;
   font-weight: 400;
 }
 .text-body {
-  font-size: 1rem; /* 16px */
-  line-height: 1.4;
+  font-size: clamp(1rem, 0.95rem + 0.2vw, 1.3125rem); /* 16 · 18 · 20 */
+  line-height: 1.45;
   letter-spacing: -0.018em;
   font-weight: 400;
 }
 .text-subheading {
-  font-size: 1.25rem; /* 20px */
-  line-height: 1.4;
+  font-size: clamp(1.1875rem, 1.08rem + 0.45vw, 1.875rem); /* 19 · 24 · 29 */
+  line-height: 1.35;
   letter-spacing: -0.018em;
   font-weight: 300;
 }
 .text-heading-sm {
-  font-size: 2.125rem; /* 34px */
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.625rem, 1.3rem + 1.25vw, 3.25rem); /* 26 · 39 · 52 */
+  line-height: 1.2;
+  letter-spacing: -0.022em;
   font-weight: 300;
 }
 .text-heading {
-  font-size: 3.375rem; /* 54px */
+  font-size: clamp(2.375rem, 1.5rem + 3.6vw, 7.5rem); /* 38 · 76 · 116 */
   line-height: 1;
-  letter-spacing: -0.023em;
+  letter-spacing: -0.03em;
   font-weight: 300;
+  text-wrap: balance;
 }
+/* Titre du hero : il remplit la largeur, sans jamais manger la hauteur. Couché, il
+   reste au-dessus de la bande lumineuse de l'image */
 .text-display {
-  font-size: clamp(2.5rem, 13vw, 11.5rem); /* fills the viewport width edge to edge on the Hero title */
+  font-size: max(2.5rem, min(13vw, 22svh));
   line-height: 1;
   letter-spacing: -0.04em;
   font-weight: 300;
 }
+@media (max-height: 480px) {
+  .text-display {
+    font-size: max(2.5rem, min(13vw, 17svh));
+  }
+}
+@media (min-width: 1024px) and (orientation: landscape) {
+  .text-display {
+    font-size: min(11vw, 17.5svh);
+  }
+}
 
 html {
-  background-color: #fffef7;
+  background-color: #6a3e27; /* celui du haut de l'image du hero ; suivi ensuite par App */
 }
 body {
   background-color: inherit;
@@ -84,6 +124,294 @@ body {
 :focus-visible {
   outline: 2px solid #6366f1;
   outline-offset: 3px;
+}
+/* Sur l'image et sur le noir, là où le texte est crème, l'anneau l'est aussi */
+.text-\[\#fffef7\]:focus-visible,
+.text-\[\#fffef7\] :focus-visible {
+  outline-color: #fffef7;
+}
+/* Boutons logés dans une pastille, qui rognerait l'anneau : il passe dedans */
+.focus-in:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -6px;
+}
+
+/* ------------------------------------------------------------------ *
+ * Mouvement : tout reprend le vocabulaire du hero, la coupe franche    *
+ * (steps) et le pixel rose.                                            *
+ * ------------------------------------------------------------------ */
+
+/* Boutons : au survol, deux rangées de pixels les remplissent par à-coups */
+.btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 3.25rem;
+  padding: 0.6em 1.6em;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0s 0.13s, border-color 0s 0.13s, transform 0.25s var(--out);
+}
+.btn::before,
+.btn::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-inline: -1px;
+  height: calc(50% + 1.5px);
+  background: var(--fill);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.26s steps(6, end);
+}
+.btn::before {
+  top: -1px;
+}
+.btn::after {
+  bottom: -1px;
+  transition-delay: 0.06s;
+}
+.btn:active {
+  transform: scale(0.96);
+}
+.btn-ink {
+  --fill: #ff209a;
+  --on-fill: #000;
+  background: #000;
+  color: #fffef7;
+}
+.btn-line {
+  --fill: #000;
+  --on-fill: #fffef7;
+  border-color: #aaa;
+}
+.btn-paper {
+  --fill: #ff209a;
+  --on-fill: #000;
+  background: #fffef7;
+  color: #000;
+}
+.btn-line-paper {
+  --fill: #fffef7;
+  --on-fill: #000;
+  border-color: rgb(255 254 247 / 0.6);
+}
+@media (hover: hover) {
+  .btn:hover {
+    color: var(--on-fill);
+    border-color: var(--fill);
+  }
+  .btn:hover::before,
+  .btn:hover::after {
+    clip-path: inset(0);
+  }
+}
+/* Flèches : elles sortent d'un côté et rentrent de l'autre */
+.swap {
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1;
+}
+.swap > * {
+  display: block;
+}
+@media (hover: hover) {
+  .group:hover .swap > * {
+    animation: swap 0.36s steps(6, end);
+  }
+}
+@keyframes swap {
+  0% { transform: translate(0, 0); }
+  49% { transform: translate(110%, 0); }
+  50% { transform: translate(-110%, 0); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Un bouton contenu dans une ligne cliquable réagit au survol de toute la ligne */
+@media (hover: hover) {
+  .group:hover .btn {
+    color: var(--on-fill);
+    border-color: var(--fill);
+  }
+  .group:hover .btn::before,
+  .group:hover .btn::after {
+    clip-path: inset(0);
+  }
+}
+
+/* Symbole + / − des compétences */
+.plus {
+  position: relative;
+  width: 2em;
+  height: 2em;
+  font-size: 1rem;
+  border: 1px solid #aaa;
+  border-radius: 50%;
+}
+.plus::before,
+.plus::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 0.5px) calc(50% - 0.375em);
+  background: currentColor;
+  transition: transform 0.3s steps(4, end);
+}
+.plus::after {
+  transform: rotate(90deg);
+}
+.plus[data-open="true"]::after {
+  transform: rotate(0deg);
+}
+@media (hover: hover) {
+  .group:hover .plus {
+    background: #ff209a;
+    border-color: #ff209a;
+  }
+}
+
+/* Liens : le trait se tire depuis la gauche */
+.link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.4s var(--out);
+}
+@media (hover: hover) {
+  .link:hover {
+    background-size: 100% 1px;
+  }
+}
+
+/* Repère de section : le pixel rose du hero */
+.pixel {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  background: #ff209a;
+  transform: scale(0);
+  transition: transform 0.18s steps(3, end);
+}
+[aria-current="true"] > .pixel {
+  transform: scale(1);
+}
+
+/* Coupe franche : les grands titres entrent en trois positions, comme le hero */
+.cut {
+  opacity: 0;
+}
+.cut-in {
+  opacity: 1;
+  animation: cut 0.62s linear backwards;
+}
+@keyframes cut {
+  0% { opacity: 0; animation-timing-function: steps(1, end); }
+  2% { opacity: 1; transform: translateX(calc(0.2em * var(--shift, 1))); text-shadow: 0.08em 0 0 rgb(255 32 154 / 0.9), -0.08em 0 0 rgb(255 166 210 / 0.9); animation-timing-function: steps(1, end); }
+  34% { opacity: 1; transform: translateX(calc(-0.08em * var(--shift, 1))); text-shadow: 0.035em 0 0 rgb(255 32 154 / 0.8), -0.035em 0 0 rgb(255 166 210 / 0.8); animation-timing-function: steps(1, end); }
+  68% { opacity: 1; transform: translateX(calc(0.03em * var(--shift, 1))); text-shadow: 0.01em 0 0 rgb(255 32 154 / 0.6), -0.01em 0 0 rgb(255 166 210 / 0.6); }
+  100% { opacity: 1; transform: none; text-shadow: 0 0 0 transparent; }
+}
+
+/* Image du premier écran : poussée lente, en attendant une vraie boucle */
+.push-in {
+  animation: push-in 16s ease-in-out infinite alternate;
+  transform-origin: 62% 46%;
+}
+@keyframes push-in {
+  from { transform: scale(1.02); }
+  to { transform: scale(1.1); }
+}
+
+/* Voile chaud derrière le titre, qui se pose au-dessus des hautes lumières */
+.grade {
+  background: linear-gradient(rgb(40 12 0 / 0.36) 42%, transparent 62%);
+}
+@media (orientation: portrait) {
+  .grade {
+    background: linear-gradient(rgb(40 12 0 / 0.2), transparent 40%);
+  }
+}
+/* Même voile au pied de l'image, attaché au texte : il le suit à toutes les tailles */
+.shade {
+  position: relative;
+}
+.shade::before {
+  content: "";
+  position: absolute;
+  inset: -4rem -100vw -100vh;
+  background: linear-gradient(transparent, rgb(30 9 0 / 0.58) 4rem);
+}
+.shade > * {
+  position: relative;
+}
+
+/* Pellicule du menu */
+.film {
+  animation: film 46s linear infinite;
+}
+@keyframes film {
+  to { transform: translateX(-50%); }
+}
+
+/* Barre du téléphone : elle se déploie une fois le premier écran passé */
+.dock-more {
+  display: grid;
+  grid-template-columns: 0fr;
+  transition: grid-template-columns 0.5s var(--out);
+}
+[data-wide="true"] > .dock-more {
+  grid-template-columns: 1fr;
+}
+
+/* Lecteur : le fond tombe d'un coup, la vignette grandit jusqu'au cadre */
+.player {
+  background: rgb(0 0 0 / 0.92);
+  animation: player 0.3s var(--out);
+}
+.player[data-stage="closing"] {
+  background: transparent;
+  transition: background 0.3s var(--out);
+}
+@keyframes player {
+  from { background: transparent; }
+}
+
+/* Étiquette qui remplace le curseur sur ce qui se lit (cf. PixelCursor) */
+@media (hover: hover) and (pointer: fine) {
+  [data-tag],
+  [data-tag] img {
+    cursor: none;
+  }
+}
+
+/* Parcours : la ligne survolée reste, les autres s'effacent. Sur le bouton et non
+   sur la ligne, dont l'opacité appartient à l'animation d'entrée */
+@media (hover: hover) {
+  .rows:has(> .row:hover) > .row:not(:hover) > .exp-toggle {
+    opacity: 0.32;
+  }
+}
+.exp-toggle {
+  transition: opacity 0.3s var(--out);
+}
+
+/* Fin de page : la phrase remplit la largeur ; au survol, l'aberration du hero */
+.giant {
+  --shift: 0.15; /* elle va déjà d'un bord à l'autre */
+  font-size: min(calc((100vw - 2 * var(--gutter)) / var(--word)), 32svh);
+}
+@media (min-width: 640px) {
+  .giant {
+    font-size: min(calc((100vw - 2 * var(--gutter)) / var(--line)), 44svh);
+    white-space: nowrap;
+  }
+}
+@media (hover: hover) {
+  .giant:hover {
+    animation: cut 0.5s linear;
+  }
 }
 
 /* Accessibility: respect prefers-reduced-motion globally */
@@ -102,6 +430,9 @@ body {
     margin: 1.5cm;
   }
 
+  html {
+    background-color: #fffef7 !important;
+  }
   body {
     background-color: #ffffff !important;
     color: #000000 !important;
@@ -157,6 +488,11 @@ body {
   #contact, #contact * {
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  /* Le hero s'imprime sans son image, donc sans le voile qui la recouvre */
+  .shade::before {
+    display: none;
   }
 
   /* Les sur-titres roses repassent en noir à l'impression */

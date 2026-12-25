@@ -29,20 +29,28 @@ export const moreInstagramItems: MediaItem[] = [
   { kind: "instagram", id: "DffmgajtJM0", url: "https://www.instagram.com/reel/DffmgajtJM0/" },
 ];
 
+/** Toute la galerie, dans l'ordre d'affichage. */
+export const galleryItems: MediaItem[] = [...instagramItems, ...shortVideos, ...moreInstagramItems];
+
 export function itemKey(item: MediaItem) {
   return item.id;
 }
 
 /**
  * Affiches de la galerie : WebP verticaux de 720px de large (cwebp -q 78 -m 6
- * -sharp_yuv -resize 720 0). Le showreel garde la vignette 16:9 de YouTube.
+ * -sharp_yuv -resize 720 0). Le showreel a la sienne, en 16:9.
  */
 export function thumbUrl(item: MediaItem, base: string) {
-  if (item.id === mainVideo.id) return `https://i.ytimg.com/vi/${item.id}/maxresdefault.jpg`;
+  if (item.id === mainVideo.id) return `${base}reels/showreel.webp`;
   return `${base}reels/reel-${item.id}.webp`;
 }
 
 export function platformLabel(item: MediaItem) {
   if (item.kind === "youtube") return "YouTube";
   return "Instagram";
+}
+
+/** Vignettes de 240px de large, pour la pellicule du menu. */
+export function miniUrl(item: MediaItem, base: string) {
+  return `${base}reels/mini-${item.id}.webp`;
 }

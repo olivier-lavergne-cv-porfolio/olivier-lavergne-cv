@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { staggerContainer, staggerItem } from "../lib/motionVariants";
+import { Cut } from "../lib/pixels";
 
 export function Experience() {
   const { t, ui } = useLanguage();
@@ -24,36 +25,36 @@ export function Experience() {
       whileInView="show"
       viewport={{ once: true, amount: 0.1 }}
       variants={staggerContainer}
-      className="font-editorial bg-[#fffef7] text-black px-5 sm:px-8 py-16 flex flex-col gap-12"
+      className="font-editorial bg-[#fffef7] text-black page-x section-y grid-12 gap-y-9"
     >
-      <motion.div variants={staggerItem} className="flex flex-col gap-3">
+      <div className="col-span-12 flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header)+1.5rem)] lg:col-span-5 lg:self-start">
         <h2 className="text-caption uppercase text-fluo">{ui.experienceTitle}</h2>
-        <div className="text-heading max-w-[22ch]">{ui.experienceSubtitle}</div>
-      </motion.div>
+        <Cut className="text-heading">{ui.experienceSubtitle}</Cut>
+      </div>
 
-      <motion.div variants={staggerContainer} className="flex flex-col">
+      <motion.div variants={staggerContainer} className="rows col-span-12 flex flex-col lg:col-span-7 lg:pt-[calc(1em+0.9rem)]">
         {t.experience.map((exp, i) => {
           const open = openIndices.has(i);
           return (
             <motion.div
               key={i}
               variants={staggerItem}
-              className={`border-[#aaaaaa] ${i === 0 ? "" : "border-t"}`}
+              className="row border-t border-[#aaaaaa]"
             >
               <button
                 type="button"
                 onClick={() => toggle(i)}
                 aria-expanded={open}
-                className={`exp-toggle group w-full flex flex-col sm:flex-row gap-4 sm:gap-8 py-8 text-left cursor-pointer ${i === 0 ? "pt-0" : ""}`}
+                className="exp-toggle group w-full flex flex-col sm:flex-row gap-3 sm:gap-(--gap) py-6 lg:py-[clamp(1.5rem,2vw,3rem)] text-left cursor-pointer"
               >
-                <div className="text-caption uppercase text-[#666666] sm:w-40 shrink-0">{exp.period}</div>
+                <div className="text-caption uppercase text-[#666666] sm:w-[9.5em] sm:pt-[0.35em] shrink-0">{exp.period}</div>
                 <div className="flex flex-col items-start gap-2 flex-1">
                   <div className="text-subheading">{exp.title}</div>
                   <div className="text-body-sm text-[#666666]">
                     {exp.company} · {exp.location}
                   </div>
                   {/* Visual affordance only — the whole row is the real button */}
-                  <span className="exp-pill mt-2 inline-flex items-center gap-2 text-caption uppercase border border-[#aaaaaa] group-hover:border-black rounded-full px-4 py-2 whitespace-nowrap transition-colors">
+                  <span className="exp-pill btn btn-line mt-2 min-h-9! px-4! py-2! text-caption uppercase">
                     {open ? ui.hideDetail : ui.showDetail}
                     <ChevronDown
                       className={`w-3.5 h-3.5 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
@@ -67,7 +68,7 @@ export function Experience() {
                 transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                 className="exp-panel overflow-hidden"
               >
-                <p className="text-body-sm text-[#666666] max-w-[60ch] text-pretty sm:ml-48 pb-8">
+                <p className="text-body-sm text-[#666666] max-w-[60ch] text-pretty sm:ml-[calc(9.5*clamp(0.8125rem,0.78rem+0.12vw,1rem)+var(--gap))] pb-8">
                   {exp.description}
                 </p>
               </motion.div>

@@ -69,6 +69,7 @@ function StatValue({ value }: { value: string }) {
 
 export function About() {
   const { t, ui } = useLanguage();
+  const [open, setOpen] = useState(false);
 
   return (
     <motion.section
@@ -77,27 +78,48 @@ export function About() {
       whileInView="show"
       viewport={{ once: true, amount: 0.1 }}
       variants={staggerContainer}
-      className="font-editorial bg-[#fffef7] text-black px-5 sm:px-8 py-16 flex flex-col gap-12"
+      className="font-editorial bg-[#fffef7] text-black page-x section-y grid-12 items-end gap-y-10"
     >
-      <motion.div variants={staggerItem} className="flex flex-col gap-6 max-w-3xl">
-        <h2 className="text-caption uppercase text-fluo">{ui.expertise}</h2>
-        <div className="text-heading-sm text-pretty">
-          {t.about.paragraphs[0]}
+      <motion.div variants={staggerItem} className="col-span-12 flex flex-col lg:col-span-7">
+        <div className="flex flex-col gap-4">
+          <h2 className="text-caption uppercase text-fluo">{ui.expertise}</h2>
+          <div className="text-heading-sm text-pretty">{t.about.paragraphs[0]}</div>
         </div>
-        <div className="flex flex-col gap-4 text-body text-[#666666] max-w-[65ch] text-pretty">
-          <p>{t.about.paragraphs[1]}</p>
-          <p>{t.about.paragraphs[2]}</p>
+        {/* Sur téléphone, la suite se déplie : la section tient sur un écran */}
+        <div
+          className={`mt-6 grid transition-[grid-template-rows] duration-500 ease-(--out) sm:grid-rows-[1fr] lg:mt-9 ${
+            open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+          }`}
+        >
+          <div className="flex flex-col gap-4 overflow-hidden text-body text-[#666666] max-w-[62ch] text-pretty max-sm:[&>:last-child]:mb-6">
+            <p>{t.about.paragraphs[1]}</p>
+            <p>{t.about.paragraphs[2]}</p>
+          </div>
         </div>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="btn btn-line text-body-sm min-h-11! self-start sm:hidden!"
+        >
+          {open ? ui.readLess : ui.readMore}
+        </button>
       </motion.div>
 
-      <motion.div variants={staggerContainer} className="grid grid-cols-2 sm:flex sm:flex-wrap gap-8 sm:gap-16">
+      <motion.div
+        variants={staggerContainer}
+        className="col-span-12 grid grid-cols-2 gap-x-(--gap) gap-y-7 lg:col-span-4 lg:col-start-9 lg:grid-cols-1 lg:gap-0"
+      >
         {t.stats.map((stat, i) => (
-          <motion.div key={i} variants={staggerItem} className="flex flex-col gap-1">
-            {/* Taille fluide : à 54px, « NYC/FR » sort de l'écran sous 390px */}
-            <div className="text-heading" style={{ fontSize: "clamp(2.25rem, 11.5vw, 3.375rem)" }}>
+          <motion.div
+            key={i}
+            variants={staggerItem}
+            className="flex flex-col gap-1 lg:flex-row lg:items-baseline lg:justify-between lg:gap-4 lg:border-t lg:border-[#aaaaaa] lg:py-[clamp(0.75rem,1.2vw,1.75rem)]"
+          >
+            <div className="text-heading text-[clamp(2.25rem,11.5vw,3.375rem)]! lg:text-[clamp(2.5rem,4.1vw,7rem)]!">
               <StatValue value={stat.value} />
             </div>
-            <div className="text-caption uppercase text-[#666666] max-w-[16ch]">{stat.label}</div>
+            <div className="text-caption uppercase text-[#666666] max-w-[16ch] lg:text-right">{stat.label}</div>
           </motion.div>
         ))}
       </motion.div>

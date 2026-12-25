@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLanguage } from "../context/LanguageContext";
+import { mainVideo, thumbUrl } from "../media";
 
 /**
  * Hero « Monté au banc · signal vivant » (piste 4A du canvas Claude Design
@@ -14,6 +15,9 @@ import { useLanguage } from "../context/LanguageContext";
  * réagissent à la proximité du curseur, les deux lignes se décalent en sens
  * opposés, et un clic redéclenche une coupe.
  *
+ * Le tout est posé sur l'image du showreel, qui remplit l'écran : un clic
+ * dessus ouvre la vidéo.
+ *
  * L'animation est pilotée en impératif via les Web Animations API, comme le
  * prototype : motion/react ne sert pas ici.
  */
@@ -21,9 +25,7 @@ import { useLanguage } from "../context/LanguageContext";
 const PINK_A = "255,32,154"; // #FF209A rose fluo
 const PINK_B = "255,166,210"; // #FFA6D2 rose clair
 const GRID = 26; // pas de la grille du glitch pixelisé
-const CUR = 13; // côté du curseur pixel
-const INK = "#000000";
-const BG = "#fffef7";
+const INK = "#fffef7";
 const STEP = "steps(1, end)";
 
 /** Aberration chromatique : décalage `v` en em, opacité `a`. */
@@ -42,14 +44,20 @@ function withNoBreak(str: string) {
   return str.replace(/ /g, " ");
 }
 
-type FrameProps = { lines: [string, string]; caption: string; description: string };
+type FrameProps = {
+  lines: [string, string];
+  caption: string;
+  description: string;
+  onPlay: (source: HTMLElement) => void;
+};
 
 /**
  * Remonté à chaque changement de langue (`key` côté parent) : l'animation
  * réécrit le DOM du titre glyphe par glyphe, un remontage est le moyen le plus
  * sûr de repartir d'un balisage propre.
  */
-function HeroFrame({ lines: titleLines, caption, description }: FrameProps) {
+function HeroFrame({ lines: titleLines, caption, description, onPlay }: FrameProps) {
+  const { ui } = useLanguage();
   const frame = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -58,20 +66,12 @@ function HeroFrame({ lines: titleLines, caption, description }: FrameProps) {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
 
     const block = f.querySelector<HTMLElement>("[data-block]");
-    const cursor = f.querySelector<HTMLElement>("[data-cursor]");
     const flash = f.querySelector<HTMLElement>("[data-flash]");
     const lines = Array.from(f.querySelectorAll<HTMLElement>("[data-line]"));
-    if (!block || !cursor || !flash || !lines.length) return;
+    if (!block || !flash || !lines.length) return;
 
     const timers: number[] = [];
     const cleanups: (() => void)[] = [];
-
-    // Le viseur n'apparaît qu'une fois l'animation acquise : sous
-    // prefers-reduced-motion le hero est inerte, il ne doit rien promettre.
-    f.style.cursor = "crosshair";
-    cleanups.push(() => {
-      f.style.cursor = "";
-    });
 
     /* ---- découpage en glyphes (mots insécables, métriques inchangées) ---- */
     lines.forEach((line) => {
@@ -127,7 +127,7 @@ function HeroFrame({ lines: titleLines, caption, description }: FrameProps) {
           } else {
             b.style.cssText =
               `position:absolute;left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px;` +
-              `background:${kind < 0.85 ? BG : `rgb(${PINK_A})`}`;
+              `background:rgb(${kind < 0.85 ? PINK_B : PINK_A})`;
           }
           holder.appendChild(b);
         }
@@ -150,7 +150,7 @@ function HeroFrame({ lines: titleLines, caption, description }: FrameProps) {
         const dx = (((Math.random() * 7) | 0) - 3) * GRID;
         const s = document.createElement("div");
         s.style.cssText =
-          `position:absolute;left:0;top:0;width:100%;height:${fr.height}px;overflow:hidden;background:${BG};` +
+          `position:absolute;left:0;top:0;width:100%;height:${fr.height}px;overflow:hidden;` +
           `clip-path:inset(${y}px 0 ${Math.max(0, fr.height - y - h)}px 0);transform:translateX(${dx}px)`;
         const c = block.cloneNode(true) as HTMLElement;
         c.querySelectorAll("[data-pix]").forEach((el) => el.remove());
@@ -169,13 +169,11 @@ function HeroFrame({ lines: titleLines, caption, description }: FrameProps) {
       timers.push(window.setTimeout(() => holder.remove(), Math.max(30, dur)));
     };
 
-    /* ---- mode vivant : curseur & clic ---- */
+    /* ---- mode vivant : souris & clic ---- */
     const goLive = () => {
       let gx: number[] = [];
       let lx: [number, number][] = [];
-      let fr = f.getBoundingClientRect();
       const measure = () => {
-        fr = f.getBoundingClientRect();
         gx = glyphs.map((g) => {
           const r = g.getBoundingClientRect();
           return r.left + r.width / 2;
@@ -186,7 +184,6 @@ function HeroFrame({ lines: titleLines, caption, description }: FrameProps) {
         });
       };
       measure();
-      f.style.cursor = "none";
       glyphs.forEach((g) => {
         g.style.transition = "text-shadow 140ms linear, transform 140ms linear";
       });
@@ -197,7 +194,6 @@ function HeroFrame({ lines: titleLines, caption, description }: FrameProps) {
       let raf = 0;
       let pend = 0;
       let mx: number | null = null;
-      let my = 0;
       const write = () => {
         raf = 0;
         glyphs.forEach((g, i) => {
@@ -210,19 +206,12 @@ function HeroFrame({ lines: titleLines, caption, description }: FrameProps) {
           const dx = mx == null ? 0 : (mx - lx[li][0]) / lx[li][1];
           l.style.transform = `translateX(${(dx * 9 * (li ? -1 : 1)).toFixed(2)}px)`;
         });
-        if (mx == null) cursor.style.opacity = "0";
-        else {
-          cursor.style.opacity = "1";
-          cursor.style.transform =
-            `translate(${Math.round((mx - fr.left) / CUR) * CUR}px,${Math.round((my - fr.top) / CUR) * CUR}px)`;
-        }
       };
       const kick = () => {
         if (!raf) raf = requestAnimationFrame(write);
       };
       const onMove = (e: MouseEvent) => {
         mx = e.clientX;
-        my = e.clientY;
         kick();
       };
       const onLeave = () => {
@@ -384,6 +373,15 @@ function HeroFrame({ lines: titleLines, caption, description }: FrameProps) {
         ],
         { duration: 560, delay: 1540, easing: "linear", fill: "both" },
       );
+      f.querySelector("[data-cta]")?.animate(
+        [
+          { opacity: 0, transform: "translateX(0)", offset: 0, easing: STEP },
+          { opacity: 1, transform: "translateX(10px)", offset: 0.3, easing: STEP },
+          { opacity: 1, transform: "translateX(0)", offset: 0.62, easing: STEP },
+          { opacity: 1, transform: "translateX(0)", offset: 1 },
+        ],
+        { duration: 520, delay: 1640, easing: "linear", fill: "backwards" },
+      );
       ([[120, 110, 13], [540, 85, 9], [960, 65, 5]] as const).forEach(([t, d, c]) =>
         timers.push(window.setTimeout(() => pixelBurst(d, c), t)),
       );
@@ -425,11 +423,23 @@ function HeroFrame({ lines: titleLines, caption, description }: FrameProps) {
   return (
     <section
       ref={frame}
-      className="font-editorial relative overflow-hidden bg-[#fffef7] text-black"
+      id="accueil"
+      data-tag={ui.play}
+      onClick={(e) => !(e.target as Element).closest("a, button") && onPlay(e.currentTarget)}
+      className="font-editorial relative flex min-h-svh overflow-hidden bg-[#6a3e27] text-[#fffef7] print:min-h-0 print:bg-[#fffef7] print:text-black"
     >
+      <img
+        src={thumbUrl(mainVideo, import.meta.env.BASE_URL)}
+        alt=""
+        fetchPriority="high"
+        className="push-in absolute inset-x-0 top-0 h-full w-full object-cover object-[62%_50%] landscape:h-[132%] landscape:object-top print:hidden"
+      />
+      {/* Étalonnage : le titre reste lisible sur les hautes lumières */}
+      <div aria-hidden="true" className="grade absolute inset-0 print:hidden" />
+
       <div
         data-block
-        className="flex flex-col gap-6 px-5 sm:px-8 pt-16 sm:pt-24 md:pt-28 pb-16"
+        className="page-x relative flex w-full flex-col justify-between gap-6 pt-[calc(var(--header)+clamp(0.25rem,3.5svh,3rem))] pb-24 sm:gap-10 sm:pb-[17px] lg:pb-[clamp(1.5rem,4.5svh,3.5rem)]"
       >
         <div data-titlewrap className="relative">
           {/* Le titre animé est découpé lettre par lettre, et serait lu ainsi :
@@ -449,18 +459,33 @@ function HeroFrame({ lines: titleLines, caption, description }: FrameProps) {
           </h1>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <div data-rule className="h-px bg-[#aaaaaa]" style={{ transformOrigin: "left center" }} />
-          <div className="overflow-hidden">
-            <div data-caption className="text-caption uppercase text-fluo">
-              {caption}
+        <div className="shade flex flex-col gap-4">
+          <div data-rule className="h-px bg-[#fffef7]/60 print:bg-[#aaaaaa]" style={{ transformOrigin: "left center" }} />
+          <div className="grid gap-y-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,5fr)_auto] lg:gap-x-(--gap)">
+            <div className="overflow-hidden">
+              <div data-caption className="text-caption uppercase">
+                {caption}
+              </div>
+            </div>
+            {/* Sous 1024px, l'image garde la place : la description suit, sous l'écran */}
+            <p data-desc className="text-subheading m-0 hidden max-w-[46ch] text-pretty lg:block">
+              {description}
+            </p>
+            <div data-cta className="flex flex-wrap gap-2 self-end text-body-sm lg:text-body print:hidden">
+              <button
+                type="button"
+                onClick={() => onPlay(frame.current!)}
+                className="btn btn-paper max-lg:px-[1.3em]"
+              >
+                {ui.watchShowreel}
+              </button>
+              {/* Dès 1024px, ce bouton est déjà dans l'en-tête */}
+              <a href="#contact" className="btn btn-line-paper px-[1.3em] lg:hidden!">
+                {ui.startProject}
+              </a>
             </div>
           </div>
         </div>
-
-        <p data-desc className="text-subheading max-w-[34ch] text-pretty mt-6 m-0">
-          {description}
-        </p>
       </div>
 
       <div
@@ -468,26 +493,26 @@ function HeroFrame({ lines: titleLines, caption, description }: FrameProps) {
         className="absolute inset-0 pointer-events-none bg-black opacity-0"
         aria-hidden="true"
       />
-      <div
-        data-cursor
-        aria-hidden="true"
-        className="absolute top-0 left-0 pointer-events-none opacity-0"
-        style={{ width: CUR, height: CUR, background: `rgb(${PINK_A})`, willChange: "transform" }}
-      />
     </section>
   );
 }
 
-export function Hero() {
+export function Hero({ onPlay }: { onPlay: (source: HTMLElement) => void }) {
   const { t, lang } = useLanguage();
   const [titleLine1, titleLine2] = t.title.split(" / ");
 
   return (
-    <HeroFrame
-      key={lang}
-      lines={[toTitleCase(titleLine1), withNoBreak(toTitleCase(titleLine2))]}
-      caption={t.subtitle}
-      description={t.description}
-    />
+    <>
+      <HeroFrame
+        key={lang}
+        lines={[toTitleCase(titleLine1), withNoBreak(toTitleCase(titleLine2))]}
+        caption={t.subtitle}
+        description={t.description}
+        onPlay={onPlay}
+      />
+      <p className="font-editorial page-x text-subheading m-0 bg-[#fffef7] pt-10 text-pretty lg:hidden">
+        {t.description}
+      </p>
+    </>
   );
 }

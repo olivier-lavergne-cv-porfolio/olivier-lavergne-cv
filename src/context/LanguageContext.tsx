@@ -9,7 +9,6 @@ interface LanguageContextType {
   t: typeof CV_DATA_FR;
   ui: {
     expertise: string;
-    experience: string;
     contact: string;
     download: string;
     startProject: string;
@@ -21,7 +20,6 @@ interface LanguageContextType {
     experienceTitle: string;
     experienceSubtitle: string;
     videosLabel: string;
-    showreelSubtitle: string;
     watchOn: string;
     social: string;
     menu: string;
@@ -33,12 +31,19 @@ interface LanguageContextType {
     previous: string;
     next: string;
     backToTop: string;
+    videos: string;
+    career: string;
+    watchShowreel: string;
+    readMore: string;
+    readLess: string;
+    copy: string;
+    copied: string;
+    home: string;
   }
 }
 
 const UI_FR = {
   expertise: "Expertise",
-  experience: "Expérience",
   contact: "Contact",
   download: "CV PDF",
   startProject: "Démarrer un projet",
@@ -50,7 +55,6 @@ const UI_FR = {
   experienceTitle: "Parcours & Expérience",
   experienceSubtitle: "Vingt ans, six étapes.",
   videosLabel: "Vidéos & Motion Design",
-  showreelSubtitle: "Faire ressentir, d'abord.",
   watchOn: "Voir sur",
   social: "Réseaux",
   menu: "Menu",
@@ -62,11 +66,18 @@ const UI_FR = {
   previous: "Vidéo précédente",
   next: "Vidéo suivante",
   backToTop: "Retour en haut",
+  videos: "Vidéos",
+  career: "Parcours",
+  watchShowreel: "Voir le showreel",
+  readMore: "Lire la suite",
+  readLess: "Réduire",
+  copy: "Copier l'adresse",
+  copied: "Adresse copiée",
+  home: "Haut de page",
 };
 
 const UI_EN = {
   expertise: "Expertise",
-  experience: "Experience",
   contact: "Contact",
   download: "PDF Resume",
   startProject: "Start a project",
@@ -78,7 +89,6 @@ const UI_EN = {
   experienceTitle: "Career & Experience",
   experienceSubtitle: "Twenty years, six stages.",
   videosLabel: "Videos & Motion Design",
-  showreelSubtitle: "Feel it first.",
   watchOn: "Watch on",
   social: "Social",
   menu: "Menu",
@@ -90,6 +100,14 @@ const UI_EN = {
   previous: "Previous video",
   next: "Next video",
   backToTop: "Back to top",
+  videos: "Videos",
+  career: "Career",
+  watchShowreel: "Watch the showreel",
+  readMore: "Read more",
+  readLess: "Show less",
+  copy: "Copy address",
+  copied: "Address copied",
+  home: "Top of page",
 };
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);

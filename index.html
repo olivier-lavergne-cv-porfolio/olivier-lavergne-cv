@@ -5,11 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Olivier Lavergne — Vidéaste, Motion Designer &amp; Expert IA Générative Créative. Plus de 20 ans de production vidéo pour Airbus, M6 Group. Toulouse &amp; au-delà." />
     <link rel="canonical" href="https://olivier-lavergne-cv-porfolio.github.io/olivier-lavergne-cv/" />
-    <meta name="theme-color" content="#fffef7" />
+    <meta name="theme-color" content="#6a3e27" />
 
     <!-- Icônes (Vite préfixe ces chemins avec la base /olivier-lavergne-cv/) -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Image du premier écran : demandée sans attendre le JavaScript, mais après
+         lui (priorité basse) : le titre s'affiche d'abord -->
+    <link rel="preload" as="image" type="image/webp" href="/reels/showreel.webp" />
 
     <!-- Aperçu de partage (LinkedIn, WhatsApp, X…) : ces robots ne lisent pas le
          JavaScript, tout doit être ici, en URL absolues -->
@@ -49,7 +53,7 @@
     </script>
 
     <!-- Security headers (defense in depth ; GitHub Pages fournit déjà HTTPS + HSTS + X-Content-Type-Options) -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://i.ytimg.com; connect-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
     <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), interest-cohort=(), payment=(), usb=()" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 

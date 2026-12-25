@@ -25,7 +25,7 @@ export const CV_DATA_FR = {
   ],
   about: {
     paragraphs: [
-      "Vidéaste, motion designer et directeur artistique avec plus de 20 ans d'expérience en production audiovisuelle, création de contenu vidéo et direction artistique pour grands comptes (Airbus, M6 Group) et marchés internationaux (New York).",
+      "Plus de 20 ans d'expérience en production audiovisuelle, création de contenu vidéo et direction artistique pour grands comptes (Airbus, M6 Group) et marchés internationaux (New York).",
       "Expert IA générative créative, pionnier de l'intégration des IA génératives (vidéo, image, contenu, automatisation) dans les workflows de production, avec une maîtrise complète de la chaîne : stratégie de contenu, storytelling, tournage, montage, étalonnage, motion design, sound design et diffusion multicanal (réseaux sociaux, broadcast, web, corporate).",
       "Force de proposition sur l'innovation IA et l'optimisation des processus créatifs, avec un impact direct sur les délais, les coûts et la performance des campagnes."
     ],
@@ -141,7 +141,7 @@ export const CV_DATA_EN = {
   ],
   about: {
     paragraphs: [
-      "Videographer, motion designer, and art director with over 20 years of experience in audiovisual production, video content creation, and art direction for major accounts (Airbus, M6 Group) and international markets (New York).",
+      "Over 20 years of experience in audiovisual production, video content creation, and art direction for major accounts (Airbus, M6 Group) and international markets (New York).",
       "Creative Generative AI expert, pioneering the integration of generative AI (video, image, content, automation) into production workflows, with complete mastery of the pipeline: content strategy, storytelling, shooting, editing, color grading, motion design, sound design, and multichannel distribution (social media, broadcast, web, corporate).",
       "Proactive in AI innovation and optimizing creative processes, directly impacting campaign turnaround times, costs, and performance."
     ],
