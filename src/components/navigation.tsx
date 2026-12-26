@@ -1,9 +1,12 @@
-import { useLanguage } from "../context/LanguageContext";
+import { pagePath, useLanguage } from "../context/LanguageContext";
+import { BASE } from "../site";
 
-export const PDF = {
-  href: `${import.meta.env.BASE_URL}Olivier_Lavergne_CV.pdf`,
-  download: "Olivier_Lavergne_CV.pdf",
-};
+/** Le CV, dans la langue de la page. */
+export function usePdf() {
+  const { lang } = useLanguage();
+  const file = lang === "en" ? "Olivier_Lavergne_CV_EN.pdf" : "Olivier_Lavergne_CV.pdf";
+  return { href: BASE + file, download: file };
+}
 
 /** Les sections, dans l'ordre de la page. */
 export function useSections() {
@@ -20,11 +23,12 @@ export function useSections() {
 /** Réseaux et CV, au pied du menu et de la page. */
 export function useLinks() {
   const { t, ui } = useLanguage();
+  const pdf = usePdf();
   return [
     { label: "LinkedIn", href: t.contact.linkedin, target: "_blank" },
     { label: "Instagram", href: t.contact.instagram, target: "_blank" },
     { label: "TikTok", href: t.contact.tiktok, target: "_blank" },
-    { label: ui.download, ...PDF },
+    { label: ui.download, ...pdf },
   ];
 }
 
@@ -47,14 +51,21 @@ export function LangToggle({ inverted = false }: { inverted?: boolean }) {
       }`}
     >
       {(["fr", "en"] as const).map((l) => (
-        <button
+        <a
           key={l}
-          onClick={() => setLang(l)}
-          aria-pressed={lang === l}
-          className={`focus-in h-11 min-w-11 cursor-pointer px-3 uppercase ${lang === l ? on : ""}`}
+          href={pagePath(l)}
+          hrefLang={l}
+          aria-current={lang === l ? "page" : undefined}
+          onClick={(e) => {
+            // Sauf dans un nouvel onglet : le visiteur garde sa place dans la page
+            if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+            e.preventDefault();
+            setLang(l);
+          }}
+          className={`focus-in flex h-11 min-w-11 items-center justify-center px-3 ${lang === l ? on : ""}`}
         >
           {l}
-        </button>
+        </a>
       ))}
     </div>
   );

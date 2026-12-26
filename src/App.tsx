@@ -66,7 +66,7 @@ export default function App() {
         <ScrollProgress />
         <Header active={active} />
         <main>
-          <Hero onPlay={setShowreel} />
+          <Hero covered={menuOpen || !!showreel} onPlay={setShowreel} />
           <Social />
           <About />
           <Skills />

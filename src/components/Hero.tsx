@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
-import { mainVideo, thumbUrl } from "../media";
+import { HeroImage } from "./HeroImage";
 
 /**
  * Hero « Monté au banc · signal vivant » (piste 4A du canvas Claude Design
@@ -15,11 +16,12 @@ import { mainVideo, thumbUrl } from "../media";
  * réagissent à la proximité du curseur, les deux lignes se décalent en sens
  * opposés, et un clic redéclenche une coupe.
  *
- * Le tout est posé sur l'image du showreel, qui remplit l'écran : un clic
- * dessus ouvre la vidéo.
+ * Le tout est posé sur l'image et la boucle du showreel (cf. HeroImage), qui
+ * remplissent l'écran : un clic dessus ouvre la vidéo.
  *
- * L'animation est pilotée en impératif via les Web Animations API, comme le
- * prototype : motion/react ne sert pas ici.
+ * L'entrée elle-même est en CSS et part dès le premier affichage ; le tremblement
+ * des lettres, les blocs et le mode vivant sont pilotés en impératif via les Web
+ * Animations API, comme le prototype : motion/react ne sert pas ici.
  */
 
 const PINK_A = "255,32,154"; // #FF209A rose fluo
@@ -27,6 +29,7 @@ const PINK_B = "255,166,210"; // #FFA6D2 rose clair
 const GRID = 26; // pas de la grille du glitch pixelisé
 const INK = "#fffef7";
 const STEP = "steps(1, end)";
+const ENTRY = 1320; // fin de l'entrée du titre, en ms
 
 /** Aberration chromatique : décalage `v` en em, opacité `a`. */
 const sh = (v: number, a: number) =>
@@ -44,10 +47,15 @@ function withNoBreak(str: string) {
   return str.replace(/ /g, " ");
 }
 
+/** Entrée d'un élément (cut-in) : début et durée en ms, sens et ampleur du décalage. */
+const entry = (delay: number, duration: number, shift: number, style?: React.CSSProperties) =>
+  ({ ...style, animationDelay: `${delay}ms`, animationDuration: `${duration}ms`, "--shift": shift }) as React.CSSProperties;
+
 type FrameProps = {
   lines: [string, string];
   caption: string;
   description: string;
+  covered: boolean;
   onPlay: (source: HTMLElement) => void;
 };
 
@@ -56,9 +64,10 @@ type FrameProps = {
  * réécrit le DOM du titre glyphe par glyphe, un remontage est le moyen le plus
  * sûr de repartir d'un balisage propre.
  */
-function HeroFrame({ lines: titleLines, caption, description, onPlay }: FrameProps) {
+function HeroFrame({ lines: titleLines, caption, description, covered, onPlay }: FrameProps) {
   const { ui } = useLanguage();
   const frame = useRef<HTMLElement>(null);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const f = frame.current;
@@ -267,7 +276,7 @@ function HeroFrame({ lines: titleLines, caption, description, onPlay }: FramePro
       });
       vio.observe(f);
       const drop = window.setInterval(() => {
-        if (!onScreen || document.hidden) return;
+        if (!onScreen || document.hidden || f.dataset.paused) return;
         blockBurst(105, 4);
         timers.push(window.setTimeout(() => pixelBurst(85, 8), 105));
         timers.push(window.setTimeout(() => blockBurst(65, 2), 210));
@@ -279,138 +288,43 @@ function HeroFrame({ lines: titleLines, caption, description, onPlay }: FramePro
     };
 
     /* ---- entrée : trois coupes franches ---- */
-    const play = () => {
-      const waits: Promise<unknown>[] = [];
-      glyphs.forEach((g, i) => {
-        const j = ((i % 4) - 1.5) * 2.2;
-        waits.push(
-          g
-            .animate(
-              [
-                { opacity: 0, transform: "translateX(0)", textShadow: sh(0, 0), offset: 0, easing: STEP },
-                {
-                  opacity: 1,
-                  transform: `translateX(${(j * 2).toFixed(1)}px)`,
-                  textShadow: sh(0.085, 0.95),
-                  offset: 0.001,
-                  easing: STEP,
-                },
-                {
-                  opacity: 1,
-                  transform: `translateX(${(-j).toFixed(1)}px)`,
-                  textShadow: sh(0.032, 0.85),
-                  offset: 0.35,
-                  easing: STEP,
-                },
-                {
-                  opacity: 1,
-                  transform: `translateX(${(j * 0.4).toFixed(1)}px)`,
-                  textShadow: sh(0.008, 0.6),
-                  offset: 0.7,
-                  easing: "linear",
-                },
-                { opacity: 1, transform: "translateX(0)", textShadow: sh(0, 0), offset: 1 },
-              ],
-              { duration: 1200, delay: 120, easing: "linear", fill: "both" },
-            )
-            .finished.catch(() => {}),
-        );
-      });
-      lines.forEach((l, li) => {
-        const d = li ? -1 : 1;
-        const a = l.animate(
-          [
-            { transform: "translate(0,0)", offset: 0, easing: STEP },
-            { transform: `translate(${26 * d}px, ${-4 * d}px)`, offset: 0.001, easing: STEP },
-            { transform: `translate(${-11 * d}px, ${2 * d}px)`, offset: 0.35, easing: STEP },
-            { transform: `translate(${4 * d}px, 0)`, offset: 0.7, easing: "linear" },
-            { transform: "translate(0,0)", offset: 1 },
-          ],
-          { duration: 1200, delay: 120, easing: "linear", fill: "both" },
-        );
-        a.finished
-          .then(() => {
-            l.style.transform = "none";
-          })
-          .catch(() => {});
-        waits.push(a.finished.catch(() => {}));
-      });
-      flash.animate(
+    // Le titre entre en CSS dès le premier affichage (cut-in). Ce qui suit s'y
+    // ajoute sur la même horloge : sur un réseau lent, l'entrée est déjà en cours,
+    // ou finie, quand ce code arrive.
+    const clock = Number(lines[0].getAnimations()[0]?.currentTime ?? ENTRY);
+    glyphs.forEach((g, i) => {
+      const j = ((i % 4) - 1.5) * 2.2;
+      g.animate(
         [
-          { opacity: 0, offset: 0, easing: STEP },
-          { opacity: 0.92, offset: 0.02, easing: STEP },
-          { opacity: 0, offset: 0.075, easing: STEP },
-          { opacity: 0, offset: 0.34, easing: STEP },
-          { opacity: 0.3, offset: 0.36, easing: STEP },
-          { opacity: 0, offset: 0.395, easing: "linear" },
-          { opacity: 0, offset: 1 },
+          { transform: `translateX(${(j * 2).toFixed(1)}px)`, offset: 0, easing: STEP },
+          { transform: `translateX(${(-j).toFixed(1)}px)`, offset: 0.34, easing: STEP },
+          { transform: `translateX(${(j * 0.4).toFixed(1)}px)`, offset: 0.68, easing: "linear" },
+          { transform: "translateX(0)", offset: 1 },
         ],
-        { duration: 1250, delay: 100, easing: "linear", fill: "both" },
+        { duration: 1200, delay: 120 - clock },
       );
-      f.querySelector("[data-rule]")?.animate(
-        [
-          { transform: "scaleX(0)", offset: 0, easing: STEP },
-          { transform: "scaleX(0.34)", offset: 0.34, easing: STEP },
-          { transform: "scaleX(1)", offset: 0.68 },
-        ],
-        { duration: 620, delay: 1320, easing: "linear", fill: "both" },
-      );
-      f.querySelector("[data-caption]")?.animate(
-        [
-          { opacity: 0, transform: "translateX(0)", offset: 0, easing: STEP },
-          { opacity: 1, transform: "translateX(14px)", offset: 0.34, easing: STEP },
-          { opacity: 1, transform: "translateX(0)", offset: 0.68, easing: STEP },
-          { opacity: 1, transform: "translateX(0)", offset: 1 },
-        ],
-        { duration: 520, delay: 1400, easing: "linear", fill: "both" },
-      );
-      f.querySelector("[data-desc]")?.animate(
-        [
-          { opacity: 0, transform: "translateX(0)", offset: 0, easing: STEP },
-          { opacity: 1, transform: "translateX(-9px)", offset: 0.3, easing: STEP },
-          { opacity: 1, transform: "translateX(0)", offset: 0.62, easing: STEP },
-          { opacity: 1, transform: "translateX(0)", offset: 1 },
-        ],
-        { duration: 560, delay: 1540, easing: "linear", fill: "both" },
-      );
-      f.querySelector("[data-cta]")?.animate(
-        [
-          { opacity: 0, transform: "translateX(0)", offset: 0, easing: STEP },
-          { opacity: 1, transform: "translateX(10px)", offset: 0.3, easing: STEP },
-          { opacity: 1, transform: "translateX(0)", offset: 0.62, easing: STEP },
-          { opacity: 1, transform: "translateX(0)", offset: 1 },
-        ],
-        { duration: 520, delay: 1640, easing: "linear", fill: "backwards" },
-      );
-      ([[120, 110, 13], [540, 85, 9], [960, 65, 5]] as const).forEach(([t, d, c]) =>
-        timers.push(window.setTimeout(() => pixelBurst(d, c), t)),
-      );
-      ([[150, 90, 3], [575, 70, 2]] as const).forEach(([t, d, c]) =>
-        timers.push(window.setTimeout(() => blockBurst(d, c), t)),
-      );
-      Promise.all(waits).then(() => {
-        glyphs.forEach((g) => {
-          g.getAnimations().forEach((a) => a.cancel());
-          g.style.opacity = "";
-        });
-        goLive();
-      });
-    };
-
-    const io = new IntersectionObserver(
-      (es) =>
-        es.forEach((e) => {
-          if (e.isIntersecting) {
-            io.disconnect();
-            play();
-          }
-        }),
-      { threshold: 0, rootMargin: "0px 0px -12% 0px" },
+    });
+    flash.animate(
+      [
+        { opacity: 0, offset: 0, easing: STEP },
+        { opacity: 0.92, offset: 0.02, easing: STEP },
+        { opacity: 0, offset: 0.075, easing: STEP },
+        { opacity: 0, offset: 0.34, easing: STEP },
+        { opacity: 0.3, offset: 0.36, easing: STEP },
+        { opacity: 0, offset: 0.395, easing: "linear" },
+        { opacity: 0, offset: 1 },
+      ],
+      { duration: 1250, delay: 100 - clock },
     );
-    io.observe(f);
+    const at = (t: number, fn: () => void) => t >= clock && timers.push(window.setTimeout(fn, t - clock));
+    at(120, () => pixelBurst(110, 13));
+    at(150, () => blockBurst(90, 3));
+    at(540, () => pixelBurst(85, 9));
+    at(575, () => blockBurst(70, 2));
+    at(960, () => pixelBurst(65, 5));
+    at(ENTRY, goLive);
 
     return () => {
-      io.disconnect();
       timers.forEach(clearTimeout);
       cleanups.forEach((fn) => fn());
       f.querySelectorAll("[data-pix], [data-slab]").forEach((el) => el.remove());
@@ -425,15 +339,11 @@ function HeroFrame({ lines: titleLines, caption, description, onPlay }: FramePro
       ref={frame}
       id="accueil"
       data-tag={ui.play}
+      data-paused={paused || undefined}
       onClick={(e) => !(e.target as Element).closest("a, button") && onPlay(e.currentTarget)}
       className="font-editorial relative flex min-h-svh overflow-hidden bg-[#6a3e27] text-[#fffef7] print:min-h-0 print:bg-[#fffef7] print:text-black"
     >
-      <img
-        src={thumbUrl(mainVideo, import.meta.env.BASE_URL)}
-        alt=""
-        fetchPriority="high"
-        className="push-in absolute inset-x-0 top-0 h-full w-full object-cover object-[62%_50%] landscape:h-[132%] landscape:object-top print:hidden"
-      />
+      <HeroImage paused={paused} covered={covered} />
       {/* Étalonnage : le titre reste lisible sur les hautes lumières */}
       <div aria-hidden="true" className="grade absolute inset-0 print:hidden" />
 
@@ -450,8 +360,8 @@ function HeroFrame({ lines: titleLines, caption, description, onPlay }: FramePro
                 key={i}
                 data-line
                 aria-hidden="true"
-                className="block overflow-hidden pb-[0.12em] -mb-[0.12em]"
-                style={{ whiteSpace: i ? "nowrap" : undefined }}
+                className="cut-in block overflow-hidden pb-[0.12em] -mb-[0.12em]"
+                style={entry(120, 1200, i ? -1 : 1, { whiteSpace: i ? "nowrap" : undefined })}
               >
                 {line}
               </span>
@@ -460,18 +370,33 @@ function HeroFrame({ lines: titleLines, caption, description, onPlay }: FramePro
         </div>
 
         <div className="shade flex flex-col gap-4">
-          <div data-rule className="h-px bg-[#fffef7]/60 print:bg-[#aaaaaa]" style={{ transformOrigin: "left center" }} />
+          {/* Sans objet quand le visiteur limite déjà les animations */}
+          <button
+            type="button"
+            onClick={() => setPaused(!paused)}
+            aria-label={paused ? ui.resumeImage : ui.pauseImage}
+            className="group absolute! right-0 bottom-full -mr-1.5 flex h-11 w-11 cursor-pointer items-center justify-center motion-reduce:hidden print:hidden"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black/30 group-hover:bg-[#ff209a] group-hover:text-black">
+              {paused ? <Play className="h-3.5 w-3.5 fill-current" /> : <Pause className="h-3.5 w-3.5 fill-current" />}
+            </span>
+          </button>
+          <div className="rule-in h-px bg-[#fffef7]/60 print:bg-[#aaaaaa]" />
           <div className="grid gap-y-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,5fr)_auto] lg:gap-x-(--gap)">
             <div className="overflow-hidden">
-              <div data-caption className="text-caption uppercase">
+              <div className="cut-in text-caption uppercase" style={entry(1400, 520, 5)}>
                 {caption}
               </div>
             </div>
             {/* Sous 1024px, l'image garde la place : la description suit, sous l'écran */}
-            <p data-desc className="text-subheading m-0 hidden max-w-[46ch] text-pretty lg:block">
+            <p className="cut-in text-subheading m-0 hidden max-w-[46ch] text-pretty lg:block" style={entry(1540, 560, -2)}>
               {description}
             </p>
-            <div data-cta className="flex flex-wrap gap-2 self-end text-body-sm lg:text-body print:hidden">
+            <div
+              data-cta
+              className="cut-in flex flex-wrap gap-2 self-end text-body-sm lg:text-body print:hidden"
+              style={entry(1640, 520, 3)}
+            >
               <button
                 type="button"
                 onClick={() => onPlay(frame.current!)}
@@ -497,7 +422,7 @@ function HeroFrame({ lines: titleLines, caption, description, onPlay }: FramePro
   );
 }
 
-export function Hero({ onPlay }: { onPlay: (source: HTMLElement) => void }) {
+export function Hero({ covered, onPlay }: { covered: boolean; onPlay: (source: HTMLElement) => void }) {
   const { t, lang } = useLanguage();
   const [titleLine1, titleLine2] = t.title.split(" / ");
 
@@ -508,6 +433,7 @@ export function Hero({ onPlay }: { onPlay: (source: HTMLElement) => void }) {
         lines={[toTitleCase(titleLine1), withNoBreak(toTitleCase(titleLine2))]}
         caption={t.subtitle}
         description={t.description}
+        covered={covered}
         onPlay={onPlay}
       />
       <p className="font-editorial page-x text-subheading m-0 bg-[#fffef7] pt-10 text-pretty lg:hidden">

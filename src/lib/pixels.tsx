@@ -152,7 +152,8 @@ export function PixelEdge() {
 
   return (
     <div aria-hidden="true" className="bg-[#fffef7] print:hidden">
-      <canvas ref={ref} className="block w-full" />
+      {/* Hauteur annoncée en CSS, au pixel près : build() l'arrondit à sa grille */}
+      <canvas ref={ref} className="block h-[100px] w-full sm:h-[max(130px,8.93vw)]" />
     </div>
   );
 }

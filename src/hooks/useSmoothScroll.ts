@@ -46,6 +46,11 @@ export function scrollByY(delta: number) {
   }
 }
 
+/** Place la page en haut d'un élément, sans animation. */
+export function jumpTo(el: HTMLElement) {
+  lenisInstance?.scrollTo(el, { immediate: true });
+}
+
 /**
  * Fige / relâche le défilement de la page (popup vidéo ouverte). Lenis fait
  * défiler la page en JavaScript : un `overflow: hidden` sur le body ne

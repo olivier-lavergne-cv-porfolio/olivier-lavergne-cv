@@ -3,7 +3,7 @@ import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { Download } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { isJumping } from "../hooks/useSmoothScroll";
-import { LangToggle, Monogram, PDF, useSections } from "./navigation";
+import { LangToggle, Monogram, usePdf, useSections } from "./navigation";
 
 /**
  * Sur ordinateur, la barre complète : elle s'efface en descendant et revient en
@@ -13,6 +13,7 @@ import { LangToggle, Monogram, PDF, useSections } from "./navigation";
 export function Header({ active }: { active: string }) {
   const { t, ui } = useLanguage();
   const sections = useSections();
+  const pdf = usePdf();
   const [hidden, setHidden] = useState(false);
   const [overImage, setOverImage] = useState(true);
   const { scrollY } = useScroll();
@@ -73,7 +74,7 @@ export function Header({ active }: { active: string }) {
         <div className="flex items-center gap-2">
           <LangToggle inverted={overImage} />
           <a
-            {...PDF}
+            {...pdf}
             aria-label={ui.download}
             className={`btn hidden! min-h-11! w-11 p-0! lg:inline-flex! ${overImage ? "btn-line-paper" : "btn-line"}`}
           >

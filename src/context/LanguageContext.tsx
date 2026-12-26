@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { CV_DATA_FR, CV_DATA_EN } from '../data';
+import { BASE } from '../site';
 
-type Language = 'fr' | 'en';
+export type Language = 'fr' | 'en';
 
 interface LanguageContextType {
   lang: Language;
@@ -25,6 +26,13 @@ interface LanguageContextType {
     menu: string;
     play: string;
     swipeHint: string;
+    filter: string;
+    all: string;
+    client: string;
+    craft: string;
+    need: string;
+    answer: string;
+    delivered: string;
     showDetail: string;
     hideDetail: string;
     close: string;
@@ -34,6 +42,8 @@ interface LanguageContextType {
     videos: string;
     career: string;
     watchShowreel: string;
+    pauseImage: string;
+    resumeImage: string;
     readMore: string;
     readLess: string;
     copy: string;
@@ -60,6 +70,13 @@ const UI_FR = {
   menu: "Menu",
   play: "Lire",
   swipeHint: "Glisse ou fais défiler →",
+  filter: "Filtrer les vidéos",
+  all: "Tout",
+  client: "Client",
+  craft: "Savoir-faire",
+  need: "Besoin",
+  answer: "Réponse",
+  delivered: "Livré",
   showDetail: "Voir le détail",
   hideDetail: "Masquer le détail",
   close: "Fermer",
@@ -69,6 +86,8 @@ const UI_FR = {
   videos: "Vidéos",
   career: "Parcours",
   watchShowreel: "Voir le showreel",
+  pauseImage: "Arrêter l'image animée",
+  resumeImage: "Relancer l'image animée",
   readMore: "Lire la suite",
   readLess: "Réduire",
   copy: "Copier l'adresse",
@@ -94,6 +113,13 @@ const UI_EN = {
   menu: "Menu",
   play: "Play",
   swipeHint: "Swipe or scroll →",
+  filter: "Filter videos",
+  all: "All",
+  client: "Client",
+  craft: "Craft",
+  need: "Need",
+  answer: "Answer",
+  delivered: "Delivered",
   showDetail: "View details",
   hideDetail: "Hide details",
   close: "Close",
@@ -103,6 +129,8 @@ const UI_EN = {
   videos: "Videos",
   career: "Career",
   watchShowreel: "Watch the showreel",
+  pauseImage: "Pause the moving image",
+  resumeImage: "Resume the moving image",
   readMore: "Read more",
   readLess: "Show less",
   copy: "Copy address",
@@ -112,7 +140,7 @@ const UI_EN = {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-const META: Record<Language, { title: string; description: string }> = {
+export const META: Record<Language, { title: string; description: string }> = {
   fr: {
     title: "Olivier Lavergne — Vidéaste & Motion Designer IA · Toulouse",
     description: "Olivier Lavergne — Vidéaste, Motion Designer & Expert IA Générative Créative. Plus de 20 ans de production vidéo pour Airbus, M6 Group. Toulouse & au-delà.",
@@ -123,37 +151,24 @@ const META: Record<Language, { title: string; description: string }> = {
   },
 };
 
-const STORAGE_KEY = 'lang';
+/** Chaque langue a sa page, / et /en/ : c'est l'adresse qui décide de la langue. */
+export const pagePath = (lang: Language) => BASE + (lang === 'en' ? 'en/' : '');
+export const pageLang = (): Language => (location.pathname.startsWith(pagePath('en')) ? 'en' : 'fr');
 
-/**
- * Langue de départ : `?lang=en` dans l'URL, sinon le dernier choix du
- * visiteur, sinon le français. On ne suit volontairement pas la langue du
- * navigateur : Googlebot rend la page en anglais, il indexerait alors la
- * version EN au lieu de la version française.
- */
-function initialLang(): Language {
-  try {
-    const fromUrl = new URLSearchParams(window.location.search).get('lang');
-    if (fromUrl === 'fr' || fromUrl === 'en') return fromUrl;
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored === 'fr' || stored === 'en') return stored;
-  } catch {
-    /* stockage indisponible (navigation privée…) : langue par défaut */
-  }
-  return 'fr';
-}
+export function LanguageProvider({ initial, children }: { initial: Language; children: React.ReactNode }) {
+  const [lang, setLangState] = useState(initial);
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Language>(initialLang);
-
+  // La page change de langue sur place : l'adresse suit, sans étape de plus au
+  // retour arrière. Celui-ci peut ramener à une étape vue dans l'autre langue.
   const setLang = (next: Language) => {
+    history.replaceState(history.state, '', pagePath(next) + location.hash);
     setLangState(next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      /* sans stockage, le choix vaut pour la visite en cours */
-    }
   };
+  useEffect(() => {
+    const onPopState = () => setLangState(pageLang());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   // Lecteurs d'écran (voix), onglet et extrait suivent la langue affichée
   useEffect(() => {

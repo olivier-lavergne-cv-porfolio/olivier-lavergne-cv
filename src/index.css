@@ -8,6 +8,15 @@
   --color-fluo: #d4007a;
 }
 
+/* Galerie des vidéos épinglée : seulement si l'écran a la place de la montrer en
+   entier et se pilote à la souris ou au pavé tactile ; sur téléphone et tablette,
+   elle défile au doigt. (Même condition que PIN_QUERY dans Social.tsx.) */
+@custom-variant pin {
+  @media (min-width: 768px) and (min-height: 600px) and (pointer: fine) {
+    @slot;
+  }
+}
+
 /* Self-hosted (CSP: font-src 'self') — used only by the editorial hero/header/social sections */
 @font-face {
   font-family: 'Switzer';
@@ -285,7 +294,7 @@ body {
   }
 }
 
-/* Repère de section : le pixel rose du hero */
+/* Repère de section et de filtre : le pixel rose du hero */
 .pixel {
   display: inline-block;
   width: 0.5em;
@@ -294,7 +303,8 @@ body {
   transform: scale(0);
   transition: transform 0.18s steps(3, end);
 }
-[aria-current="true"] > .pixel {
+[aria-current="true"] > .pixel,
+[aria-pressed="true"] > .pixel {
   transform: scale(1);
 }
 
@@ -314,10 +324,42 @@ body {
   100% { opacity: 1; transform: none; text-shadow: 0 0 0 transparent; }
 }
 
-/* Image du premier écran : poussée lente, en attendant une vraie boucle */
+/* Les tranches du glitch copient le bloc tel quel, sans rejouer son entrée */
+[data-slab] * {
+  animation: none !important;
+}
+
+/* Galerie des vidéos. La hauteur d'écran commande la largeur des cartes : la carte,
+   son libellé et la barre de progression tiennent toujours ensemble, même
+   téléphone couché. Épinglée, la piste fait un écran, plus tout ce que ses cartes
+   (--count) et son titre ont à parcourir : la page a sa hauteur sans JavaScript. */
+.gallery {
+  --card: min(74vw, 26rem, calc((100svh - 9.75rem) * 0.5625));
+  --intro: clamp(18rem, 30vw, 54rem);
+  @variant pin {
+    --card: min(44rem, calc((100svh - 12.25rem) * 0.5625));
+    height: calc(100svh + max(0px, 2 * var(--gutter) + var(--intro) + var(--count) * (var(--card) + var(--gap)) - 100vw));
+  }
+}
+
+/* Filet du premier écran : tracé en deux coupes, une fois le titre posé */
+.rule-in {
+  transform-origin: left;
+  animation: rule 0.62s 1.32s backwards;
+}
+@keyframes rule {
+  0% { transform: scaleX(0); animation-timing-function: steps(1, end); }
+  34% { transform: scaleX(0.34); animation-timing-function: steps(1, end); }
+  68%, 100% { transform: none; }
+}
+
+/* Image du premier écran : poussée lente, entre deux passages de la boucle */
 .push-in {
   animation: push-in 16s ease-in-out infinite alternate;
   transform-origin: 62% 46%;
+}
+[data-paused] .push-in {
+  animation-play-state: paused;
 }
 @keyframes push-in {
   from { transform: scale(1.02); }
@@ -331,6 +373,20 @@ body {
 @media (orientation: portrait) {
   .grade {
     background: linear-gradient(rgb(40 12 0 / 0.2), transparent 40%);
+  }
+}
+/* La boucle a des plans clairs : un voile de plus, tant qu'elle est à l'image */
+.grade-loop {
+  background: linear-gradient(rgb(0 0 0 / 0.38), rgb(0 0 0 / 0.22) 45%, transparent 66%);
+}
+@media (orientation: portrait) {
+  .grade-loop {
+    background: linear-gradient(rgb(0 0 0 / 0.48), rgb(0 0 0 / 0.38) 27%, transparent 46%);
+  }
+}
+@media (max-height: 480px) {
+  .grade-loop {
+    background: linear-gradient(rgb(0 0 0 / 0.4) 58%, transparent 80%);
   }
 }
 /* Même voile au pied de l'image, attaché au texte : il le suit à toutes les tailles */
@@ -367,7 +423,7 @@ body {
 
 /* Lecteur : le fond tombe d'un coup, la vignette grandit jusqu'au cadre */
 .player {
-  background: rgb(0 0 0 / 0.92);
+  background: rgb(0 0 0 / 0.97);
   animation: player 0.3s var(--out);
 }
 .player[data-stage="closing"] {
@@ -418,6 +474,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

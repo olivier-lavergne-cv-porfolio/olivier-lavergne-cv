@@ -1,5 +1,5 @@
 import { useLanguage } from "../context/LanguageContext";
-import { galleryItems, miniUrl } from "../media";
+import { miniUrl, projects } from "../media";
 import { LangToggle, useLinks, useSections } from "./navigation";
 
 /**
@@ -46,10 +46,10 @@ export function Menu({ active, onNavigate }: { active: string; onNavigate: () =>
 
       <div aria-hidden="true" className="shrink-0 overflow-hidden py-4 [@media(max-height:648px)]:hidden">
         <div className="film flex w-max">
-          {[...galleryItems, ...galleryItems].map((item, i) => (
+          {[...projects, ...projects].map((project, i) => (
             <img
               key={i}
-              src={miniUrl(item, import.meta.env.BASE_URL)}
+              src={miniUrl(project.id)}
               alt=""
               className="mr-1.5 aspect-[9/16] h-[clamp(5.5rem,19svh,15rem)] object-cover"
             />

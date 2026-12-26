@@ -1,21 +1,22 @@
-import { StrictMode } from 'react';
-import { flushSync } from 'react-dom';
-import { createRoot } from 'react-dom/client';
-import { MotionConfig } from 'motion/react';
-import App from './App.tsx';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import { Root } from './Root';
 import './index.css';
-import { LanguageProvider } from './context/LanguageContext';
+import { pageLang, pagePath } from './context/LanguageContext';
 
-// Rendu synchrone : le navigateur cherche la section d'une adresse en #contact dès
-// la fin de la lecture du HTML ; elle doit déjà exister à ce moment-là
-flushSync(() =>
-  createRoot(document.getElementById('root')!).render(
-    <StrictMode>
-      <MotionConfig reducedMotion="user">
-        <LanguageProvider>
-          <App />
-        </LanguageProvider>
-      </MotionConfig>
-    </StrictMode>,
-  ),
-);
+function start() {
+  // Ancienne adresse de la version anglaise
+  if (new URLSearchParams(location.search).get('lang') === 'en' && pageLang() === 'fr') {
+    return location.replace(pagePath('en') + location.hash);
+  }
+
+  const root = document.getElementById('root')!;
+  const app = <Root lang={pageLang()} />;
+  // En développement, la page n'est pas écrite d'avance (cf. prerender) : #root est vide
+  if (root.hasChildNodes()) hydrateRoot(root, app);
+  else createRoot(root).render(app);
+}
+
+// Script `async` (cf. index.html) : la page s'affiche, et se place à la section
+// demandée, sans l'attendre. Il peut en revanche arriver avant la fin du HTML.
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+else start();
