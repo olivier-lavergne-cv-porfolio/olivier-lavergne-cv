@@ -14,7 +14,7 @@ import { ScrollProgress } from "./components/ScrollProgress";
 import { VideoLightbox } from "./components/VideoLightbox";
 import { useSections } from "./components/navigation";
 import { useActiveSection } from "./hooks/useActiveSection";
-import { jumpTo, lockScroll, unlockScroll, useSmoothScroll } from "./hooks/useSmoothScroll";
+import { lockScroll, unlockScroll, useSmoothScroll } from "./hooks/useSmoothScroll";
 import { centerOf, PixelCursor, pixelCut } from "./lib/pixels";
 import { mainVideo } from "./media";
 
@@ -27,11 +27,7 @@ export default function App() {
 
   // Le menu s'ouvre et se ferme sur une coupe en pixels, partie de son bouton
   const openMenu = () => pixelCut("cover", centerOf(menuButton.current!), () => flushSync(() => setMenuOpen(true)));
-  const closeMenu = (hash?: string) =>
-    pixelCut("uncover", centerOf(menuButton.current!), () => {
-      flushSync(() => setMenuOpen(false));
-      if (hash) jumpTo(hash);
-    });
+  const closeMenu = () => pixelCut("uncover", centerOf(menuButton.current!), () => flushSync(() => setMenuOpen(false)));
 
   // Menu ouvert : la page est figée et hors d'atteinte. Échap le ferme, comme un
   // écran devenu assez large pour s'en passer. (Effet synchrone : la page doit

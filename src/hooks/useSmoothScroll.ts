@@ -37,12 +37,6 @@ export function isJumping() {
   return lenisInstance?.isScrolling === "smooth" && lenisInstance.userData.jump === true;
 }
 
-/** Va droit à une section, sans défilement : la coupe du menu cache le saut. */
-export function jumpTo(hash: string) {
-  if (lenisInstance) lenisInstance.scrollTo(hash, { immediate: true, force: true });
-  else document.querySelector(hash)?.scrollIntoView();
-}
-
 /** Scrolls the page by a delta, staying in sync with Lenis' own target position. */
 export function scrollByY(delta: number) {
   if (lenisInstance) {

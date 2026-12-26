@@ -6,7 +6,7 @@ import { LangToggle, useLinks, useSections } from "./navigation";
  * Menu plein écran, sous 1024px : la salle s'éteint sur une coupe en pixels
  * (cf. App) et la pellicule des vidéos défile en bas.
  */
-export function Menu({ active, onNavigate }: { active: string; onNavigate: (hash: string) => void }) {
+export function Menu({ active, onNavigate }: { active: string; onNavigate: () => void }) {
   const { t, ui } = useLanguage();
   const sections = useSections();
   const links = [{ label: t.contact.email, href: `mailto:${t.contact.email}` }, ...useLinks()];
@@ -29,7 +29,12 @@ export function Menu({ active, onNavigate }: { active: string; onNavigate: (hash
             <a
               href={`#${s.id}`}
               aria-current={active === s.id || undefined}
-              onClick={() => onNavigate(`#${s.id}`)}
+              // Le lien va lui-même à la section, sous la coupe, et le retour arrière
+              // garde la bonne place. Lenis ne doit pas voir ce clic : il ferait défiler
+              onClick={(e) => {
+                e.stopPropagation();
+                onNavigate();
+              }}
               className="flex w-fit items-start gap-[0.14em] text-[min(14.4vw,11.5svh,8.5rem)] font-light leading-[1.07] tracking-[-0.045em] active:text-[#ff209a]"
             >
               {s.label}
