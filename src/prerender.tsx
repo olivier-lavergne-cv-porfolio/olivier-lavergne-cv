@@ -8,9 +8,9 @@ import { SITE } from "./site";
 
 /**
  * Dernière étape de la compilation (cf. package.json) : écrit les deux pages du
- * site, / en français et /en/ en anglais, et son plan. Les moteurs de recherche et
- * les aperçus de partage y lisent tout le contenu sans exécuter de JavaScript, et
- * le visiteur voit la page sans l'attendre.
+ * site, / en français et /en/ en anglais, son plan et robots.txt. Les moteurs de
+ * recherche et les aperçus de partage y lisent tout le contenu sans exécuter de
+ * JavaScript, et le visiteur voit la page sans l'attendre.
  */
 const urls: Record<Language, string> = { fr: SITE, en: `${SITE}en/` };
 
@@ -122,3 +122,5 @@ ${alternates.map((a) => `    <xhtml:link rel="alternate" hreflang="${a.hreflang}
 </urlset>
 `,
 );
+
+writeFileSync("dist/robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
